@@ -23,6 +23,7 @@ h1,h2,h3{font-family:Manrope,Inter,sans-serif;letter-spacing:-.02em;line-height:
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--pri)}
 .hide{display:none!important}
+.backb{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--mut);font-weight:600;font-size:13.5px;cursor:pointer;padding:4px 6px 4px 0;margin-bottom:6px;min-height:32px}.backb:hover{color:var(--pri)}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -467,7 +468,7 @@ function login(u){SES={uid:u.id};try{sessionStorage.setItem(KEY+"-s",JSON.string
 
 /* ======================= PAGES ======================= */
 const R={},AFTER={};
-const head=(t,sub,acts="",crumb="")=>`<div class="ph"><div>${crumb?`<div class="crumb">${crumb}</div>`:""}<h1>${t}</h1>${sub?`<p>${sub}</p>`:""}</div><div class="acts">${acts}</div></div>`;
+const head=(t,sub,acts="",crumb="")=>`<div class="ph"><div><button class="backb" data-act="back" aria-label="Revenir à la page précédente">← Retour</button>${crumb?`<div class="crumb">${crumb}</div>`:""}<h1>${t}</h1>${sub?`<p>${sub}</p>`:""}</div><div class="acts">${acts}</div></div>`;
 
 R.accueil=()=>{
   const u=me(),c=openCamps()[0],mine=c&&DB.demandes.find(d=>d.camp===c.id&&d.uid===u.id);const L=lvl();
@@ -753,6 +754,7 @@ document.addEventListener("click",async e=>{
   case "openNav":$("vApp").classList.add("anim","open");break;
   case "closeNav":$("vApp").classList.remove("open");break;
   case "close":closeLayer();break;
+  case "back":if(history.length>1)history.back();else location.hash="accueil";break;
   case "openDem":openDem(id);break;
   case "editDem":closeLayer();WZ=null;location.hash==="#nouvelle"?route():location.hash="nouvelle";break;
   case "wzQ":{const c=t.dataset.c,v=WZ.b[c];const q=Math.max(0,(v?.q||0)+ +t.dataset.d);if(!q)delete WZ.b[c];else WZ.b[c]=Object.assign({q:0,nat:"",pri:"",usg:"Individuel",spec:""},v,{q});const had=!!v;if(had!==!!q)wzRefresh();else{document.querySelector(`[data-wq="${c}"]`).value=q;$("wzCount").textContent=wzCount()}document.querySelector(`[data-act="wzQ"][data-c="${c}"][data-d="${t.dataset.d}"]`)?.focus();break}
