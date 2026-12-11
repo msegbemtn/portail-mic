@@ -28,6 +28,11 @@ Accessible depuis l'accueil du portail, ou directement à l'adresse `/taches.htm
 - Chaque tâche garde ses dates : création, assignation, échéance initiale, échéance en vigueur et clôture. Le nombre de reports est compté.
 - Seul le supérieur peut reporter une tâche visible. L'agent soumet une demande motivée.
 - Les tâches privées servent au suivi personnel. Elles sont plafonnées et invisibles pour les supérieurs.
+- Tout utilisateur peut créer un projet, vide ou à partir d'un modèle (étude, atelier, campagne de contrôle, projet informatique). Les tâches du modèle sont créées et enchaînées automatiquement.
+- Chaque tâche peut avoir des sous-tâches (l'avancement est calculé), des pièces jointes, des dépendances et une récurrence (hebdomadaire ou mensuelle : l'occurrence suivante est créée à la clôture).
+- La date d'assignation peut être rétroactive, dans une limite réglable par l'administrateur (60 jours par défaut).
+- Un centre de notifications signale les assignations, les reports, les commentaires et les tâches débloquées.
+- La colonne « Charge » de *Mon équipe* pondère les tâches ouvertes par leur priorité.
 - Les e-mails (assignations, relances, synthèses hebdomadaires) sont simulés dans *Administration › E-mails envoyés*.
 
 ## Publication
