@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi des tâches · Portail MCI</title>
+<meta name="claude:search" content="Maquette d'un module de suivi des tâches et des projets pour un ministère, inspiré de Monday et de Microsoft Planner. Chaque agent gère ses tâches ; la visibilité suit l'organigramme, les reports d'échéance sont soumis au supérieur et tracés avec leur motif. Vues liste, tableau, kanban, chronologie, tableau de bord par direction, instructions de la Ministre et module d'administration de l'organigramme, des règles et des notifications.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, application de pilotage sobre et dense
+   IDEA un tableau de suivi d'exécution d'un cabinet ministériel : chaque tâche a un engagement initial et une trace
+   PICTURE l'application elle-même, ouverte sur des données d'exemple réalistes
+   COLOUR fond neutre clair, barre latérale vert profond, vert action, bleu en cours, jaune attente, rouge retard
+   TYPE Manrope titres + Inter texte
+   LAYOUT barre latérale 250px + contenu fluide ; tiroir latéral pour le détail d'une tâche ; tiroir de navigation sous 900px */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f3,#0e1310);--sf:light-dark(#ffffff,#161d19);--sf2:light-dark(#f7f8f6,#1c241f);--ink:light-dark(#111a15,#e7eee9);--mut:light-dark(#5b6860,#98a69d);--line:light-dark(#e2e6e2,#28322c);--pri:light-dark(#0a7a46,#3dbf82);--prs:light-dark(#e6f3ec,#173126);--pri-ink:light-dark(#ffffff,#05261a);--side:#0b3324;--side2:#0f4330;--y:light-dark(#9a6b00,#f2c94c);--ys:light-dark(#fff4d6,#3a3010);--r:light-dark(#c62238,#ff7b8b);--rs:light-dark(#fde7ea,#3d1a20);--b:light-dark(#1f5fbf,#7fb0ff);--bs:light-dark(#e6efff,#182844);--o:light-dark(#c25a00,#ffa257);--os:light-dark(#fff0e3,#3b2410)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14.5px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;letter-spacing:-.02em;line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--pri)}
+.hide{display:none!important}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.login{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.brand{background:var(--side);color:#e8f3ed;padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:28px;overflow:hidden;position:relative}
+.flag{display:grid;grid-template-columns:2fr 1fr 1fr;height:6px;width:120px;border-radius:3px;overflow:hidden}.flag i:nth-child(1){background:#00873e}.flag i:nth-child(2){background:#fcd116}.flag i:nth-child(3){background:#e8112d}
+.brand h1{font-size:clamp(32px,4.2vw,50px);margin:18px 0 10px;color:#fff}
+.brand p{opacity:.85;margin:0;max-width:46ch}
+.prev{background:var(--side2);border:1px solid #1e5a42;border-radius:14px;padding:16px;max-width:460px;display:grid;gap:8px}
+.prev div{display:flex;align-items:center;gap:10px;font-size:13.5px;background:#0b3324;border-radius:9px;padding:9px 12px}
+.prev i{width:9px;height:9px;border-radius:50%;flex:none}
+.prev em{margin-left:auto;font-style:normal;font-size:12px;opacity:.75;white-space:nowrap}
+.lform{display:grid;place-items:center;padding:32px max(16px,5vw)}
+.lcard{width:100%;max-width:460px}
+.lcard h2{font-size:28px;margin-bottom:6px}
+.lcard>p{color:var(--mut);margin:0 0 20px}
+.pers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pers button{text-align:left;background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;min-height:64px}
+.pers button:hover{border-color:var(--pri)}
+.pers b{display:block;font-size:14px}.pers small{color:var(--mut);font-size:12.5px;display:block}
+.back{display:inline-block;margin-top:18px;font-size:14px}
+@media(max-width:860px){.login{grid-template-columns:minmax(0,1fr)}.prev{display:none}.brand{padding:24px 16px}.brand h1{font-size:28px;margin:12px 0 6px}}
+</style>
+<div id="vLogin" class="login hide">
+  <section class="brand">
+    <div><div class="flag"><i></i><i></i><i></i></div><h1>Suivi des tâches et des projets</h1><p>Chacun suit ses tâches, chaque responsable voit son équipe, le cabinet voit l'exécution de tout le ministère.</p><p style="margin-top:10px;font-size:13.5px;opacity:.75">République du Bénin · Ministère du Commerce intérieur, en charge de la Formalisation de l'Économie</p></div>
+    <div class="prev" aria-hidden="true">
+      <div><i style="background:#ff7b8b"></i>Note technique sur la hausse du prix du ciment<em>Échéance dépassée · 2 reports</em></div>
+      <div><i style="background:#7fb0ff"></i>Consolidation du budget 2027 de la DRFM<em>En cours · 60 %</em></div>
+      <div><i style="background:#3dbf82"></i>Rapport mensuel des contrôles de prix<em>Clôturée à temps</em></div>
+    </div>
+  </section>
+  <section class="lform"><div class="lcard"><h2>Choisir un profil</h2><p>Maquette de démonstration : données fictives, enregistrées dans ce navigateur uniquement.</p><div class="pers" id="pers"></div><a class="back" href="index.html">← Retour au portail</a></div></section>
+</div>
+
+<style>
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100%}
+.side{background:var(--side);color:#d7e9df;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto}
+.side .hd{padding:18px 18px 12px;border-bottom:1px solid #1a4c38}
+.side .hd b{font:800 17px Manrope,sans-serif;color:#fff;display:block;margin-top:9px}
+.side .hd small{font-size:12.5px;opacity:.7}
+.nav{padding:8px 10px 14px;flex:1}
+.nav h4{font:600 12px Inter,sans-serif;color:#8fb7a3;margin:14px 10px 4px}
+.nav a{display:flex;align-items:center;gap:10px;color:#d7e9df;text-decoration:none;padding:8px 10px;border-radius:9px;font-size:14px;min-height:38px}
+.nav a:hover{background:var(--side2)}
+.nav a[aria-current=page]{background:#e8f6ee;color:#0b3324;font-weight:600}
+.nav svg{flex:none}
+.nav .cnt{margin-left:auto;background:#fcd116;color:#3a2e00;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 7px}
+.me{border-top:1px solid #1a4c38;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.av{width:34px;height:34px;border-radius:50%;background:#fcd116;color:#3a2e00;display:inline-grid;place-items:center;font-weight:700;font-size:12.5px;flex:none}
+.av.s{width:26px;height:26px;font-size:11px;background:var(--prs);color:var(--pri)}
+.me div{flex:1;font-size:13px;line-height:1.3}.me small{display:block;opacity:.75}
+.me button{background:none;border:0;color:#d7e9df;cursor:pointer;width:38px;height:38px;border-radius:8px}
+.me button:hover{background:var(--side2)}
+.top{display:none}
+.main{padding:clamp(16px,2.6vw,32px) max(16px,2.6vw) 60px;width:100%;max-width:1400px}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.ph h1{font-size:clamp(24px,3vw,32px)}
+.ph p{margin:5px 0 0;color:var(--mut)}
+.ph .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.scrim{display:none}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{position:fixed;inset:0 auto 0 0;width:270px;z-index:40;transform:translateX(-100%)}.app.anim .side{transition:transform .25s}.app.open .side{transform:none}.app.open .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30}
+.top{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20;background:var(--side);color:#fff;padding:8px 12px}.top button{background:none;border:0;color:#fff;width:44px;height:44px;border-radius:8px;cursor:pointer}.top b{font:800 16px Manrope,sans-serif;flex:1}}
+</style>
+<div id="vApp" class="app hide">
+  <aside class="side"><div class="hd"><div class="flag"><i></i><i></i><i></i></div><b>Suivi des tâches</b><small>Portail MCI</small></div><nav class="nav" id="nav" aria-label="Navigation"></nav><div class="me" id="me"></div></aside>
+  <div class="scrim" data-act="closeNav"></div>
+  <div><div class="top"><button data-act="openNav" aria-label="Ouvrir le menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b>Suivi des tâches</b><span class="av" id="topAv"></span></div><main class="main" id="main"></main></div>
+</div>
+
+<style>
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:10px;padding:9px 15px;font-weight:600;cursor:pointer;min-height:40px;background:var(--pri);color:var(--pri-ink);text-decoration:none;white-space:nowrap;font-size:14px}
+.btn:hover{filter:brightness(1.06)}
+.btn.sec{background:var(--sf);color:var(--ink);border-color:var(--line)}
+.btn.ghost{background:none;color:var(--ink)}
+.btn.dan{background:var(--r);color:#fff}
+.btn.sm{min-height:32px;padding:5px 11px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.in{width:100%;font-size:15px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--sf);min-height:40px}
+.in:focus,button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 40%,transparent);outline-offset:1px;border-color:var(--pri)}
+textarea.in{min-height:80px;resize:vertical}
+.fld{margin-bottom:12px}.fld label{display:block;font-weight:600;font-size:13.5px;margin-bottom:5px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.grid3{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.stack{display:grid;gap:16px}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{font-size:17px;margin-bottom:12px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card h2 small{font:500 12.5px Inter,sans-serif;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font:800 clamp(22px,2.6vw,28px)/1.1 Manrope,sans-serif;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12.5px;color:var(--mut)}
+.kpi.r b{color:var(--r)}.kpi.g b{color:var(--pri)}.kpi.y b{color:var(--y)}.kpi.b b{color:var(--b)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap;background:var(--sf2);color:var(--mut);border:1px solid var(--line)}
+.chip.g{background:var(--prs);color:var(--pri);border-color:transparent}.chip.y{background:var(--ys);color:var(--y);border-color:transparent}.chip.r{background:var(--rs);color:var(--r);border-color:transparent}.chip.b{background:var(--bs);color:var(--b);border-color:transparent}.chip.o{background:var(--os);color:var(--o);border-color:transparent}
+.dot::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.tools .in{width:auto;flex:1 1 150px;min-height:38px;font-size:14px;padding:6px 10px}
+.tools .in.s{flex:2 1 220px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--sf)}
+.seg button{border:0;background:none;padding:7px 12px;cursor:pointer;font-size:13.5px;color:var(--mut);font-weight:600;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--prs);color:var(--pri)}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th{font-size:12px;color:var(--mut);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--sf2)}
+table.t td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t tr.cl{cursor:pointer}table.t tr.cl:hover td{background:var(--sf2)}
+table.t .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.t td small{display:block;color:var(--mut);font-size:12px}
+.empty{color:var(--mut);padding:22px 6px;text-align:center}
+.sw{position:relative;width:42px;height:24px;flex:none;display:inline-block}.sw input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer}.sw span{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:.2s;pointer-events:none}.sw span::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}.sw input:checked+span{background:var(--pri)}.sw input:checked+span::after{transform:translateX(18px)}
+.late{color:var(--r);font-weight:600}
+.rep{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--o);background:var(--os);border-radius:6px;padding:0 6px;margin-left:5px}
+.lock{font-size:11.5px;color:var(--mut);margin-left:5px}
+@media(max-width:1000px){.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.grid2{grid-template-columns:minmax(0,1fr)}table.t.mob thead{display:none}table.t.mob tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:8px 2px;border-bottom:1px solid var(--line)}table.t.mob td{border:0;padding:2px 6px}table.t.mob td.hm{display:none}}
+</style>
+
+<style>
+.grp{margin-bottom:18px}
+.grp h3{font-size:14px;margin:0 0 8px;display:flex;gap:8px;align-items:center}
+.grp h3 span{font:600 12px Inter,sans-serif;color:var(--mut)}
+.trow{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto auto;gap:10px;align-items:center;background:var(--sf);border:1px solid var(--line);border-radius:11px;padding:9px 12px;margin-bottom:6px;cursor:pointer}
+.trow:hover{border-color:color-mix(in srgb,var(--pri) 50%,var(--line))}
+.trow .ck{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:none;cursor:pointer;padding:0}
+.trow .ck:hover{border-color:var(--pri)}
+.trow .ck.done{background:var(--pri);border-color:var(--pri)}
+.trow .tt{font-weight:500}.trow .tt small{display:block;color:var(--mut);font-weight:400;font-size:12.5px}
+.trow .dd{font-size:12.5px;white-space:nowrap;text-align:right}
+.pbar{height:5px;background:var(--line);border-radius:3px;overflow:hidden;width:60px}.pbar i{display:block;height:100%;background:var(--pri)}
+@media(max-width:640px){.trow{grid-template-columns:22px minmax(0,1fr) auto}.trow .hm{display:none}}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.col{background:var(--sf2);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:300px;scroll-snap-align:start}
+.col h3{font-size:14px;display:flex;justify-content:space-between;margin:2px 4px 10px}
+.col h3 span{font:600 12px Inter,sans-serif;color:var(--mut)}
+.col.over{outline:2px dashed var(--pri)}
+.kc{background:var(--sf);border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:8px;cursor:grab}
+.kc:hover{border-color:var(--pri)}
+.kc b{display:block;font-weight:500;font-size:13.5px;margin-bottom:6px}
+.kc .ft{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+.kc .tg{font-size:11.5px;color:var(--mut);margin-bottom:6px}
+.mt td.st{padding:0}.mt .sc{display:block;text-align:center;font-size:12.5px;font-weight:600;padding:9px 6px;color:#fff;white-space:nowrap}
+.gantt{position:relative;min-width:760px}
+.gh{display:grid;grid-template-columns:240px minmax(0,1fr);font-size:12px;color:var(--mut);border-bottom:1px solid var(--line)}
+.gweeks{position:relative;height:26px}.gweeks span{position:absolute;top:5px;white-space:nowrap}
+.gr{display:grid;grid-template-columns:240px minmax(0,1fr);align-items:center;border-bottom:1px solid var(--line);min-height:36px;cursor:pointer}
+.gr:hover{background:var(--sf2)}
+.gr .gl{padding:6px 10px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtrack{position:relative;height:36px}
+.gb{position:absolute;top:10px;height:16px;border-radius:5px;min-width:4px}
+.gi{position:absolute;top:6px;width:2px;height:24px;background:var(--ink);opacity:.55}
+.gtoday{position:absolute;top:0;bottom:0;width:2px;background:var(--r);opacity:.7;pointer-events:none}
+</style>
+
+<style>
+.hm-t{border-collapse:separate;border-spacing:3px;width:100%;font-size:13px}
+.hm-t th{font-size:12px;color:var(--mut);font-weight:600;text-align:center;padding:4px 6px}
+.hm-t th:first-child{text-align:left}
+.hm-t td{text-align:center;padding:9px 6px;border-radius:7px;font-variant-numeric:tabular-nums;font-weight:600;cursor:pointer}
+.hm-t td:first-child{text-align:left;background:none;font-weight:600;cursor:pointer}
+.h0{background:var(--sf2)}.hg{background:var(--prs);color:var(--pri)}.hy{background:var(--ys);color:var(--y)}.hr{background:var(--rs);color:var(--r)}
+.bars{display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:13px}
+.meter{height:11px;border-radius:4px;background:var(--sf2);border:1px solid var(--line);overflow:hidden}.meter i{display:block;height:100%}
+.bar em{font-style:normal;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.flow{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:170px;padding-top:8px}
+.flow div{display:flex;gap:2px;align-items:flex-end;height:100%;position:relative}
+.flow i{flex:1;border-radius:3px 3px 0 0;min-height:2px}
+.flow span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11px;color:var(--mut)}
+.lgd{font-size:12.5px;color:var(--mut);margin-top:26px;display:flex;gap:14px;flex-wrap:wrap}.lgd i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+@media(max-width:640px){.bar{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3em}.flow span{font-size:10px}}
+</style>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(5,15,10,.45);z-index:60;display:flex;justify-content:flex-end}
+.drawer{background:var(--bg);width:min(760px,100%);height:100%;overflow-y:auto;padding:20px;animation:sl .22s ease}
+@keyframes sl{from{transform:translateX(30px);opacity:0}}
+.dh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:12px}
+.dh h2{font-size:21px}
+.xb{border:1px solid var(--line);background:var(--sf);width:38px;height:38px;border-radius:10px;cursor:pointer;font-size:17px;flex:none}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;font-size:13.5px}
+.meta span{display:block;color:var(--mut);font-size:12px}
+.dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dates div{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px}
+.dates span{display:block;font-size:11.5px;color:var(--mut)}
+.dates b{font-variant-numeric:tabular-nums}
+.tl{list-style:none;margin:0;padding:0;font-size:13px}
+.tl li{padding:7px 0 7px 16px;border-left:2px solid var(--line);position:relative}
+.tl li::before{content:"";position:absolute;left:-5px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--pri)}
+.tl small{color:var(--mut)}
+.box{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+.box h3{font-size:14px;margin-bottom:8px}
+.note{background:var(--ys);border-radius:10px;padding:9px 12px;font-size:13.5px;margin:10px 0}
+.note.r{background:var(--rs)}
+.modal{position:fixed;inset:0;background:rgba(5,15,10,.45);z-index:70;display:grid;place-items:center;padding:16px}
+.modal .mb{background:var(--sf);border-radius:14px;padding:20px;width:min(600px,100%);max-height:92vh;overflow-y:auto}
+.modal h2{font-size:19px;margin-bottom:14px}
+.err{color:var(--r);font-size:13.5px;margin:4px 0}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:90;font-size:14px;max-width:92vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:9px 13px;cursor:pointer;color:var(--mut);font-weight:600;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--pri);border-color:var(--pri)}
+.prow{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)}
+.prow b{display:block}.prow div>span{font-size:13px;color:var(--mut)}
+.prow .in{width:auto;max-width:140px}
+.mail{border:1px solid var(--line);border-radius:12px;background:var(--sf);margin-bottom:8px}
+.mail summary{cursor:pointer;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:13.5px}
+.mail summary small{color:var(--mut)}
+.mail pre{white-space:pre-wrap;font:13px/1.55 Inter,sans-serif;margin:0;padding:0 14px 14px;color:var(--ink)}
+@media(max-width:640px){.meta,.dates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<div id="layer"></div>
+
+<script>
+{
+/* ============================ CONSTANTES ============================ */
+const KEY="mci-taches-v1";
+const STATUTS=["À faire","En cours","Bloquée","Terminée","Annulée"];
+const OPEN=["À faire","En cours","Bloquée"];
+const ST_C={"À faire":"","En cours":"b","Bloquée":"y","Terminée":"g","Annulée":""};
+const ST_BG={"À faire":"#8a958e","En cours":"#2f6fd0","Bloquée":"#c99400","Terminée":"#0a7a46","Annulée":"#a3aaa6"};
+const PRIOS=["Critique","Haute","Normale","Basse"];
+const PR_C={Critique:"r",Haute:"o",Normale:"",Basse:""};
+const MOTIFS=["Dépendance externe","Surcharge de travail","Changement de priorité","Attente d'information ou de validation","Complexité sous-estimée","Autre"];
+const ORIG={initiative:"Initiative personnelle",assignation:"Assignée par un supérieur",instruction:"Instruction"};
+const XLSX_URL="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+const DIRS=[["CAB","Cabinet de la Ministre"],["SGM","Secrétariat général du ministère"],["DRFM","Direction des ressources financières et du matériel"],["DRH","Direction des ressources humaines"],["DPP","Direction de la programmation et de la prospective"],["DGCI","Direction générale du commerce intérieur"],["DGCE","Direction générale du commerce extérieur"],["DTDI","Direction de la transformation digitale et de l'innovation"]];
+
+/* ============================ OUTILS ============================ */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const dstr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const TODAY=dstr(new Date());
+const pd=s=>{const[y,m,d]=s.slice(0,10).split("-").map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return dstr(d)};
+const diffD=(a,b)=>Math.round((pd(a)-pd(b))/864e5);
+const fd=s=>s?s.slice(0,10).split("-").reverse().join("/"):"–";
+const fdS=s=>{if(!s)return"–";const[y,m,d]=s.slice(0,10).split("-");return `${d}/${m}`};
+const nowS=()=>{const d=new Date();return dstr(d)+"T"+pad(d.getHours())+":"+pad(d.getMinutes())};
+const ft=s=>s?fd(s)+(s.length>10?" "+s.slice(11,16):""):"–";
+const pct=x=>x==null||isNaN(x)?"–":Math.round(x*100)+" %";
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const strip=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z]/g,"");
+const ico={list:'<path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',kanban:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/>',gantt:'<path d="M4 6h9M8 12h10M6 18h7"/><path d="M3 3v18"/>',team:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.4.6 4 2.8 4 6"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',folder:'<path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',users:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',log:'<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',plus:'<path d="M12 5v14M5 12h14"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'};
+const I=(n,s=17)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[n]}</svg>`;
+
+/* ============================ DONNÉES DE DÉMONSTRATION ============================ */
+function seed(){
+  let r=777;const rnd=()=>(r=r*16807%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)],ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+  const LN=["ADJOVI","HOUNSOU","ALLADAYE","KPOSSOU","ZINSOU","TOSSOU","AHOUANSOU","HOUNKPATIN","DOSSOU","AGBO","KPADONOU","GBAGUIDI","TCHIBOZO","ADJAHO","SOSSOU","HOUNGBO","AKPOVI","ASSOGBA","DEGBEY","SANNI","OROU","YAROU","IDRISSOU","CHABI","ALAO","FAGLA","GANDONOU","KOUTON","LOKO","MEDEGAN","DANSOU","HOUESSOU","KIKI","SEKO","TOKPO","AGOSSOU"];
+  const FN=["Rachelle","Fabrice","Mireille","Gildas","Arnaud","Brigitte","Euloge","Prudence","Romuald","Nadège","Sylvain","Carine","Hermann","Josiane","Kevin","Murielle","Ulrich","Bérénice","Rodrigue","Félicité","Armel","Gisèle","Serge","Aïcha","Ibrahim","Moussa","Fatoumata","Abdou","Victorin","Edwige","Landry","Clarisse","Parfait","Honorine","Wilfried","Sandrine","Thierry","Prisca","Cyrille"];
+  const users=[];let n=1;const used=new Set();
+  const U=(prenoms,nom,dir,fonction,sup,roles={})=>{let e=strip(prenoms)+"."+strip(nom),em=e,i=2;while(used.has(em))em=e+(i++);used.add(em);const u={id:"u"+(n++),prenoms,nom,dir,fonction,sup,roles,email:em+"@mci-demo.bj",actif:true};users.push(u);return u};
+  const min=U("","Madame la Ministre","CAB","Ministre",null,{supgen:true});min.email="ministre@mci-demo.bj";
+  const dc=U("Euloge","HOUNSOU","CAB","Directeur de cabinet",min.id,{supgen:true});
+  U("Prudence","AHOUANSOU","CAB","Assistante de la Ministre",min.id,{supgen:true});
+  const sgm=U("Hermann","GBAGUIDI","SGM","Secrétaire général du ministère",min.id);
+  U("Josiane","LOKO","SGM","Assistante du SGM",sgm.id);
+  const FORCE={DRFM:{dir:["Gildas","KPOSSOU"],chef:[["Romuald","AGBO"]],ag:[["Rachelle","ADJOVI"]]},DTDI:{ag:[["Prisca","TOKPO"]]}};
+  const perf={DRFM:.72,DRH:.8,DPP:.66,DGCI:.6,DGCE:.45,DTDI:.85};
+  DIRS.slice(2).forEach(([d,lib])=>{const F=FORCE[d]||{};
+    const dir=U(...(F.dir||[pick(FN),pick(LN)]),d,"Directeur(trice)",sgm.id);
+    U(pick(FN),pick(LN),d,"Assistant(e) de direction",dir.id);
+    for(let c=0;c<2;c++){const ch=U(...(F.chef?.[c]||[pick(FN),pick(LN)]),d,"Chef de service",dir.id);const na=c===0?4:3;for(let a=0;a<na;a++)U(...((c===0&&F.ag?.[a])||[pick(FN),pick(LN)]),d,pick(["Cadre","Chargé(e) d'études","Analyste"]),ch.id)}
+  });
+  const adm=users.find(u=>u.nom==="TOKPO"&&u.prenoms==="Prisca");adm.roles={admin:true};
+  const dtdiDir=users.find(u=>u.dir==="DTDI"&&u.fonction.startsWith("Directeur"));
+  const obs=[{viewer:dtdiDir.id,subject:users.find(u=>u.nom==="ADJOVI").id,cascade:false}];
+  const espaces=[];let e=1;const E=(type,nom,dir,chef,extra={})=>{const x={id:"e"+(e++),type,nom,dir,chef,statut:"En cours",...extra};espaces.push(x);return x};
+  DIRS.forEach(([d,lib])=>E("management","Management – "+d,d,users.find(u=>u.dir===d&&(u.fonction.startsWith("Directeur")||u.fonction.startsWith("Secrétaire")||u.fonction==="Ministre"))?.id));
+  const inst=E("instruction","Instructions de la Ministre","CAB",dc.id);
+  const PROJ=[["Plateforme nationale de relevé des prix","DGCI",["Rédiger les termes de référence","Cartographier les marchés pilotes","Recruter les enquêteurs","Paramétrer le formulaire mobile","Former les points focaux départementaux","Tester la remontée des prix"]],["Ligne Verte 113","DGCI",["Définir le circuit de traitement des plaintes","Désigner les points focaux par agence","Rédiger le script d'accueil","Organiser la démonstration de l'ANIP","Préparer l'audit ASIN"]],["Portail interne du ministère","DTDI",["Recueillir les commentaires des directions","Rédiger la demande de serveurs","Paramétrer les comptes utilisateurs","Former les administrateurs","Préparer la mise en production"]],["Budget 2027","DRFM",["Consolider les besoins des directions","Arbitrer les dépenses de fonctionnement","Préparer les conférences budgétaires","Rédiger la note de présentation"]],["Campagne de contrôle des prix de fin d'année","DGCI",["Planifier les descentes sur les marchés","Mobiliser les brigades départementales","Publier le communiqué","Compiler les procès-verbaux"]],["Plan de formation 2027","DRH",["Recenser les besoins de formation","Consulter les organismes de formation","Valider le plan avec le SGM"]],["Stratégie de promotion des exportations","DGCE",["Analyser les flux d'exportation 2025","Consulter les faîtières","Rédiger l'avant-projet de stratégie","Organiser l'atelier de validation"]],["Tableau de bord des indicateurs du ministère","DPP",["Définir les indicateurs","Collecter les données de référence","Concevoir le tableau de bord"]]];
+  const projs=PROJ.map(([nom,d,ts])=>({e:E("projet",nom,d,users.find(u=>u.dir===d&&u.fonction==="Chef de service").id,{debut:addD(TODAY,-ri(60,90)),fin:addD(TODAY,ri(20,120))}),ts}));
+  const GEN=["Préparer la réunion de direction hebdomadaire","Rédiger le compte rendu de la réunion","Répondre au courrier du SGM","Mettre à jour le tableau de suivi des dossiers","Préparer la note de synthèse mensuelle","Instruire le dossier de demande d'agrément","Classer les archives du service","Analyser le rapport trimestriel","Préparer la mission de terrain","Relancer les structures pour les données","Vérifier les pièces justificatives","Rédiger le projet de lettre au ministère partenaire","Mettre à jour la base des opérateurs","Préparer la présentation pour le conseil de cabinet","Suivre l'exécution des recommandations de l'audit","Organiser l'atelier interne"];
+  const tasks=[];let t=1;
+  const mkT=o=>{const x={id:"t"+(t++),titre:"",desc:"",esp:"",owner:"",contrib:[],by:"",creee:"",assignee:"",echInit:"",ech:"",debut:"",cloture:"",statut:"À faire",prio:"Normale",avanc:0,prive:false,origine:"initiative",ref:"",reports:[],hist:[],comments:[],...o};tasks.push(x);return x};
+  const workers=users.filter(u=>!u.roles.supgen&&u.fonction!=="Ministre");
+  workers.forEach(u=>{
+    const p=perf[u.dir]??.75;const k=u.fonction.startsWith("Assistant")?4:ri(6,9);
+    const mg=espaces.find(x=>x.type==="management"&&x.dir===u.dir);const myP=projs.filter(x=>x.e.dir===u.dir);
+    const usedT=new Set();const pickT=a=>{const f=a.filter(x=>!usedT.has(x));const v=f.length?pick(f):pick(GEN.filter(x=>!usedT.has(x)));usedT.add(v);return v};
+    for(let i=0;i<k;i++){
+      const crD=-ri(1,95);const creee=addD(TODAY,crD);const dur=ri(4,28);const echInit=addD(creee,dur);
+      const pj=myP.length&&rnd()<.5?pick(myP):null;
+      const assigned=u.sup&&rnd()<.42;const by=assigned?u.sup:u.id;
+      const x=mkT({titre:pj?pickT(pj.ts):pickT(GEN),esp:pj?pj.e.id:mg.id,owner:u.id,by,creee:creee+"T0"+ri(8,9)+":"+pad(ri(0,59)),assignee:creee,echInit,ech:echInit,prio:pick(["Haute","Normale","Normale","Normale","Basse","Critique"]),origine:assigned?"assignation":"initiative"});
+      x.hist.push({t:x.creee,uid:by,txt:assigned?"Tâche créée et assignée":"Tâche créée"});
+      if(rnd()<(1-p)*.9){const nr=ri(1,rnd()<.3?3:1);let cur=x.ech;for(let j=0;j<nr;j++){const sup=u.sup;const nd=addD(cur,ri(4,15));const when=addD(cur,-ri(0,3));if(when>TODAY)break;x.reports.push({t:when+"T10:00",de:cur,a:nd,motif:pick(MOTIFS),dem:u.id,par:sup,statut:"Approuvé"});x.hist.push({t:when+"T10:00",uid:sup,txt:`Échéance reportée du ${fd(cur)} au ${fd(nd)}`});cur=nd}x.ech=cur}
+      const age=diffD(TODAY,creee);
+      if(x.ech<TODAY){if(rnd()<(diffD(TODAY,x.ech)>30?.97:.55+p*.4)){const late=rnd()>p;const c=late?addD(x.ech,ri(1,12)):addD(x.ech,-ri(0,Math.max(0,Math.min(dur-1,6))));x.cloture=(c>TODAY?TODAY:c)+"T16:30";x.statut="Terminée";x.avanc=100}else{x.statut=pick(["En cours","En cours","Bloquée","À faire"]);x.avanc=x.statut==="À faire"?0:ri(2,8)*10}}
+      else{if(age>5&&rnd()<.3){const c=addD(creee,ri(1,Math.max(1,age)));x.cloture=(c>TODAY?TODAY:c)+"T15:10";x.statut="Terminée";x.avanc=100}else{x.statut=pick(["À faire","En cours","En cours","Bloquée"]);x.avanc=x.statut==="À faire"?0:ri(1,8)*10}}
+      if(x.statut!=="À faire")x.debut=addD(creee,ri(0,3));
+      if(x.statut==="Terminée")x.hist.push({t:x.cloture,uid:u.id,txt:"Tâche clôturée"});
+      if(!assigned&&!pj&&rnd()<.05&&!tasks.some(y=>y.owner===u.id&&y.prive)){x.prive=true;x.titre=pick(["Préparer mon dossier de formation","Lecture du rapport de l'OMC","Remise à niveau Excel avancé"])}
+    }
+  });
+  const ra=users.find(u=>u.nom==="ADJOVI"),ro=users.find(u=>u.nom==="AGBO"),bud=projs.find(p=>p.e.nom==="Budget 2027").e;
+  mkT({titre:"Consolider les besoins de fonctionnement des directions",esp:bud.id,owner:ra.id,by:ro.id,creee:addD(TODAY,-12)+"T09:05",assignee:addD(TODAY,-12),echInit:addD(TODAY,-2),ech:addD(TODAY,-2),statut:"En cours",avanc:70,prio:"Haute",origine:"assignation",debut:addD(TODAY,-11),reports:[{t:addD(TODAY,-1)+"T17:40",de:addD(TODAY,-2),a:addD(TODAY,5),motif:"Attente d'information ou de validation",dem:ra.id,par:"",statut:"En attente",com:"Trois directions n'ont pas encore transmis leurs données."}],hist:[{t:addD(TODAY,-12)+"T09:05",uid:ro.id,txt:"Tâche créée et assignée"},{t:addD(TODAY,-1)+"T17:40",uid:ra.id,txt:"Demande de report au "+fd(addD(TODAY,5))}]});
+  mkT({titre:"Préparer la fiche de suivi des engagements du trimestre",esp:espaces.find(x=>x.type==="management"&&x.dir==="DRFM").id,owner:ra.id,by:ra.id,creee:addD(TODAY,-3)+"T10:00",assignee:addD(TODAY,-3),echInit:TODAY,ech:TODAY,statut:"En cours",avanc:40,prio:"Normale",debut:addD(TODAY,-2),hist:[{t:addD(TODAY,-3)+"T10:00",uid:ra.id,txt:"Tâche créée"}]});
+  const INS=[["Note technique sur l'évolution des prix du ciment","DGCI",-20,-4,null],["Point d'avancement de la Ligne Verte 113","DGCI",-15,3,"Terminée"],["Bilan des contrôles de prix de fin d'année","DGCI",-8,10,null],["Proposition de mesures d'allègement pour les petits commerçants","DPP",-25,-6,null],["Situation de l'exécution du budget 2026","DRFM",-18,-1,"Terminée"],["Plan d'action de la formalisation des entreprises","DPP",-10,12,null],["Projet de réponse au courrier de l'OMC","DGCE",-14,-3,null],["Présentation du portail interne en conseil de cabinet","DTDI",-6,6,null]];
+  INS.forEach(([titre,d,c,eh,st],i)=>{const dir=users.find(u=>u.dir===d&&u.fonction.startsWith("Directeur"));const by=i%2?dc.id:min.id;const x=mkT({titre,esp:inst.id,owner:dir.id,by,creee:addD(TODAY,c)+"T11:00",assignee:addD(TODAY,c),echInit:addD(TODAY,eh),ech:addD(TODAY,eh),prio:"Critique",origine:"instruction",ref:"Réunion de cabinet du "+fd(addD(TODAY,c)),statut:st||(eh<0?"En cours":"À faire"),avanc:st?100:eh<0?60:20});if(st){x.cloture=addD(TODAY,Math.min(eh,0)-(st&&eh>0?2:0))+"T12:00"}x.hist.push({t:x.creee,uid:by,txt:"Instruction émise"});if(x.statut!=="À faire")x.debut=addD(TODAY,c+1)});
+  const logs=[];tasks.forEach(x=>x.hist.forEach(h=>logs.push({t:h.t,uid:h.uid,action:h.txt.startsWith("Échéance")?"Report d'échéance":h.txt.startsWith("Instruction")?"Instruction":h.txt.startsWith("Tâche clôturée")?"Clôture":h.txt.startsWith("Demande")?"Demande de report":"Création de tâche",objet:x.titre,det:""})));
+  logs.sort((a,b)=>a.t<b.t?1:-1);
+  return {v:1,users,obs,espaces,tasks,logs:logs.slice(0,400),mails:[],params:{privMax:3,privPct:20,reopenDays:7,validationCloture:false,peerAssign:"demande",relanceJours:2,rappelJ:2,digestJour:"Vendredi",digestHeure:"17:00",dailyHeure:"07:30",supgenDigest:true,mailAssign:true,mailReport:true}};
+}
+let DB;try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!DB||DB.v!==1)DB=seed();
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};persist();
+let SES=null;try{SES=JSON.parse(sessionStorage.getItem(KEY+"-s"))}catch(e){}
+const UI={scope:"moi",esp:"",who:"",dir:"",q:"",period:12,vv:""};
+
+/* ============================ ACCÈS ET VISIBILITÉ ============================ */
+const U=id=>DB.users.find(u=>u.id===id);
+const ESP=id=>DB.espaces.find(e=>e.id===id);
+const me=()=>U(SES?.uid);
+const uname=u=>u?(u.prenoms?u.prenoms+" "+u.nom:u.nom):"–";
+const ini=u=>u?((u.prenoms||"M")[0]+(u.nom.replace("Madame la ","")[0]||"")).toUpperCase():"";
+const kids=id=>DB.users.filter(u=>u.sup===id&&u.actif);
+function desc(id){const out=[],st=[id],seen=new Set([id]);while(st.length){const c=st.pop();kids(c).forEach(k=>{if(!seen.has(k.id)){seen.add(k.id);out.push(k.id);st.push(k.id)}})}return out}
+function ancestors(id){const out=[];let u=U(id),g=0;while(u?.sup&&g++<20){out.push(u.sup);u=U(u.sup)}return out}
+const isGlobal=u=>!!(u?.roles?.supgen||u?.roles?.admin);
+function visibleOwners(v){if(isGlobal(v))return new Set(DB.users.map(u=>u.id));const s=new Set([v.id,...desc(v.id)]);DB.obs.filter(o=>o.viewer===v.id).forEach(o=>{s.add(o.subject);if(o.cascade)desc(o.subject).forEach(x=>s.add(x))});return s}
+let VO=null;const vo=()=>VO||(VO=visibleOwners(me()));
+function canSee(t,v=me()){if(t.prive)return t.owner===v.id;return vo().has(t.owner)||t.contrib.includes(v.id)||t.by===v.id}
+function isSup(v,ownerId){return v.id!==ownerId&&(ancestors(ownerId).includes(v.id)||!!v.roles.supgen)}
+const isOpen=t=>OPEN.includes(t.statut);
+const isLate=t=>isOpen(t)&&t.ech<TODAY;
+const pendRep=t=>t.reports.find(r=>r.statut==="En attente");
+const team=v=>DB.users.filter(u=>u.id!==v.id&&vo().has(u.id));
+function log(action,objet,det){DB.logs.unshift({t:nowS(),uid:SES?.uid||"",action,objet,det:det||""});if(DB.logs.length>800)DB.logs.length=800}
+function mail(to,subject,body){const u=U(to);if(!u)return;DB.mails.unshift({t:nowS(),to:u.email,toName:uname(u),subject,body});if(DB.mails.length>300)DB.mails.length=300}
+
+/* ============================ INDICATEURS ============================ */
+function stats(ts,weeks){
+  const since=addD(TODAY,-7*weeks);const pub=ts.filter(t=>!t.prive);
+  const closed=pub.filter(t=>t.statut==="Terminée"&&t.cloture.slice(0,10)>=since);
+  const onInit=closed.filter(t=>t.cloture.slice(0,10)<=t.echInit).length,onCur=closed.filter(t=>t.cloture.slice(0,10)<=t.ech).length;
+  const lateC=closed.filter(t=>t.cloture.slice(0,10)>t.ech);const open=pub.filter(isOpen);const late=open.filter(isLate);
+  const withRep=pub.filter(t=>t.creee.slice(0,10)>=since);
+  return{closed:closed.length,onInit:closed.length?onInit/closed.length:null,onCur:closed.length?onCur/closed.length:null,lateAvg:lateC.length?sum(lateC,t=>diffD(t.cloture,t.ech))/lateC.length:null,open:open.length,late:late.length,rep:withRep.length?sum(withRep,t=>t.reports.filter(r=>r.statut==="Approuvé").length)/withRep.length:null,age:open.length?sum(open,t=>diffD(TODAY,t.creee))/open.length:null,priv:ts.filter(t=>t.prive&&isOpen(t)).length,pend:pub.filter(pendRep).length}
+}
+
+/* ============================ UI GÉNÉRIQUE ============================ */
+let tT;function toast(m){let t=$("toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=m;t.classList.remove("hide");clearTimeout(tT);tT=setTimeout(()=>t.classList.add("hide"),3200)}
+const closeLayer=()=>{$("layer").innerHTML=""};
+function drawer(h){$("layer").innerHTML=`<div class="ov" data-act="ovClose"><div class="drawer" role="dialog" aria-modal="true">${h}</div></div>`;$("layer").querySelector(".drawer .xb")?.focus()}
+function modal(h){$("layer").innerHTML=`<div class="modal" data-act="ovClose"><div class="mb" role="dialog" aria-modal="true">${h}</div></div>`;$("layer").querySelector(".mb input,.mb select,.mb textarea")?.focus()}
+const head=(t,s,a="")=>`<div class="ph"><div><h1>${t}</h1>${s?`<p>${s}</p>`:""}</div><div class="acts">${a}</div></div>`;
+const kpi=(v,l,c="")=>`<div class="kpi ${c}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`;
+const chipS=t=>`<span class="chip dot ${ST_C[t.statut]}">${esc(t.statut)}</span>`;
+const chipP=p=>`<span class="chip ${PR_C[p]}">${esc(p)}</span>`;
+const dueTxt=t=>{if(t.statut==="Terminée")return `<span>Clôturée le ${fdS(t.cloture)}</span>`;if(!isOpen(t))return "–";const d=diffD(t.ech,TODAY);return d<0?`<span class="late">En retard de ${-d} j</span>`:d===0?`<span class="late" style="color:var(--y)">Aujourd'hui</span>`:`<span>${fdS(t.ech)}</span>`};
+const repB=t=>{const n=t.reports.filter(r=>r.statut==="Approuvé").length;return (n?`<span class="rep" title="${n} report(s) d'échéance">↻${n}</span>`:"")+(pendRep(t)?`<span class="rep" style="color:var(--b);background:var(--bs)" title="Demande de report en attente">?</span>`:"")};
+
+/* ============================ NAVIGATION ============================ */
+const PAGES={
+ "mes-taches":{t:"Mes tâches",ic:"list",g:0,ok:()=>true},
+ tableau:{t:"Tableau",ic:"table",g:0,ok:()=>true},
+ kanban:{t:"Kanban",ic:"kanban",g:0,ok:()=>true},
+ chronologie:{t:"Chronologie",ic:"gantt",g:0,ok:()=>true},
+ espaces:{t:"Projets et espaces",ic:"folder",g:0,ok:()=>true},
+ equipe:{t:"Mon équipe",ic:"team",g:1,ok:()=>team(me()).length>0},
+ pilotage:{t:"Tableau de bord",ic:"chart",g:1,ok:()=>team(me()).length>0},
+ instructions:{t:"Instructions",ic:"flag",g:1,ok:()=>true},
+ organigramme:{t:"Utilisateurs et organigramme",ic:"users",g:2,ok:()=>me().roles.admin},
+ "qui-voit-qui":{t:"Qui voit qui",ic:"eye",g:2,ok:()=>me().roles.admin},
+ regles:{t:"Règles et notifications",ic:"cog",g:2,ok:()=>me().roles.admin},
+ "boite-envoi":{t:"E-mails envoyés",ic:"mail",g:2,ok:()=>me().roles.admin},
+ journal:{t:"Journal d'audit",ic:"log",g:2,ok:()=>me().roles.admin}
+};
+const GRP=["Mon travail","Pilotage","Administration"];
+function nav(cur){const v=me();const pend=DB.tasks.filter(t=>pendRep(t)&&isSup(v,t.owner)&&canSee(t)).length;
+  let h="";[0,1,2].forEach(g=>{const it=Object.entries(PAGES).filter(([k,p])=>p.g===g&&p.ok());if(!it.length)return;h+=`<h4>${GRP[g]}</h4>`+it.map(([k,p])=>`<a href="#${k}" ${k===cur?'aria-current="page"':""}>${I(p.ic)}<span>${p.t}</span>${k==="equipe"&&pend?`<span class="cnt" title="Demandes de report à traiter">${pend}</span>`:""}</a>`).join("")});
+  h+=`<h4>Portail</h4><a href="index.html">${I("home")}<span>Retour au portail</span></a>`;$("nav").innerHTML=h;
+  const role=v.roles.admin?"Administrateur":v.roles.supgen?"Superviseur général":team(v).length?"Responsable":"Agent";
+  $("me").innerHTML=`<span class="av">${esc(ini(v))}</span><div><b>${esc(uname(v))}</b><small>${esc(role)} · ${esc(v.dir)}</small></div><button data-act="logout" aria-label="Changer de profil" title="Changer de profil">${I("out")}</button>`;$("topAv").textContent=ini(v)}
+function route(){closeLayer();VO=null;const v=me();
+  if(!v){$("vApp").classList.add("hide");$("vLogin").classList.remove("hide");renderLogin();return}
+  $("vLogin").classList.add("hide");$("vApp").classList.remove("hide","open");
+  let k=location.hash.slice(1)||"mes-taches";if(!PAGES[k]||!PAGES[k].ok())k="mes-taches";
+  nav(k);$("main").innerHTML=R[k]();AFTER[k]?.();document.title=PAGES[k].t+" · Suivi des tâches";}
+window.addEventListener("hashchange",route);
+function renderLogin(){const pick=(f)=>DB.users.find(f);
+  const P=[["Agent",pick(u=>u.nom==="ADJOVI")],["Chef de service",pick(u=>u.nom==="AGBO"&&u.dir==="DRFM")],["Directeur",pick(u=>u.nom==="KPOSSOU"&&u.dir==="DRFM")],["Superviseur général",pick(u=>u.fonction==="Directeur de cabinet")],["Superviseur général",pick(u=>u.fonction==="Ministre")],["Administrateur",pick(u=>u.roles.admin)]].filter(x=>x[1]);
+  $("pers").innerHTML=P.map(([r,u])=>`<button data-act="persona" data-id="${u.id}"><b>${esc(r)}</b><small>${esc(uname(u))}</small><small>${esc(u.fonction)} · ${esc(u.dir)}</small></button>`).join("")}
+
+/* ============================ FILTRES COMMUNS ============================ */
+function scopeTasks(){const v=me();let L=DB.tasks.filter(t=>canSee(t));
+  if(UI.scope==="moi")L=L.filter(t=>t.owner===v.id||t.contrib.includes(v.id));else if(UI.scope==="equipe")L=L.filter(t=>t.owner!==v.id);
+  if(UI.esp)L=L.filter(t=>t.esp===UI.esp);if(UI.dir)L=L.filter(t=>U(t.owner)?.dir===UI.dir);if(UI.who)L=L.filter(t=>t.owner===UI.who);
+  const q=UI.q.toLowerCase();if(q)L=L.filter(t=>(t.titre+" "+uname(U(t.owner))).toLowerCase().includes(q));return L}
+function filtersBar(opts={}){const v=me();const tm=team(v);const hasTeam=tm.length>0;
+  const esps=DB.espaces.filter(e=>DB.tasks.some(t=>t.esp===e.id&&canSee(t)));
+  return `<div class="tools">${hasTeam?`<div class="seg" role="group" aria-label="Périmètre">${[["moi","Moi"],["equipe","Mon équipe"],["tout","Tout"]].map(([k,l])=>`<button data-act="scope" data-v="${k}" aria-pressed="${UI.scope===k}">${l}</button>`).join("")}</div>`:""}
+  <input class="in s" id="fQ" type="search" placeholder="Rechercher une tâche ou une personne" value="${esc(UI.q)}">
+  <select class="in" id="fEsp" aria-label="Projet ou espace"><option value="">Tous les projets et espaces</option>${esps.map(e=>`<option value="${e.id}" ${e.id===UI.esp?"selected":""}>${esc(e.nom)}</option>`).join("")}</select>
+  ${hasTeam&&UI.scope!=="moi"?`<select class="in" id="fWho" aria-label="Personne"><option value="">Toutes les personnes</option>${tm.sort((a,b)=>a.dir.localeCompare(b.dir)||a.nom.localeCompare(b.nom)).map(u=>`<option value="${u.id}" ${u.id===UI.who?"selected":""}>${esc(uname(u))} · ${esc(u.dir)}</option>`).join("")}</select>`:""}
+  ${UI.dir?`<span class="chip b">Direction : ${esc(UI.dir)} <button class="btn ghost sm" style="min-height:20px;padding:0 4px" data-act="clrDir" aria-label="Retirer le filtre de direction">✕</button></span>`:""}${opts.extra||""}</div>`}
+const newBtn=`<button class="btn" data-act="newTask">${I("plus")} Nouvelle tâche</button>`;
+
+/* ============================ PAGES ============================ */
+const R={},AFTER={};
+R["mes-taches"]=()=>{const v=me();UI.scope=UI.scope||"moi";
+  const L=scopeTasks();const open=L.filter(isOpen),wk=addD(TODAY,7);
+  const G=[["En retard",open.filter(t=>t.ech<TODAY),"r"],["Aujourd'hui",open.filter(t=>t.ech===TODAY),"y"],["Cette semaine",open.filter(t=>t.ech>TODAY&&t.ech<=wk),""],["Plus tard",open.filter(t=>t.ech>wk),""],["Clôturées récemment",L.filter(t=>t.statut==="Terminée"&&t.cloture.slice(0,10)>=addD(TODAY,-14)).sort((a,b)=>b.cloture.localeCompare(a.cloture)).slice(0,8),"g"]];
+  const mine=DB.tasks.filter(t=>t.owner===v.id);const s=stats(mine,12);
+  return head(UI.scope==="moi"?"Mes tâches":UI.scope==="equipe"?"Tâches de mon équipe":"Toutes les tâches",`${open.length} tâche${open.length>1?"s":""} ouverte${open.length>1?"s":""}, dont ${open.filter(isLate).length} en retard`,newBtn)+
+  (UI.scope==="moi"?`<div class="kpis">${kpi(s.open,"tâches ouvertes")}${kpi(s.late,"en retard","r")}${kpi(pct(s.onInit),"clôturées à l'échéance initiale (12 sem.)","g")}${kpi(s.priv+" / "+DB.params.privMax,"tâches privées utilisées")}</div>`:"")+filtersBar()+
+  G.map(([t,l,c])=>l.length?`<section class="grp"><h3><span class="chip ${c}">${esc(t)}</span><span>${l.length}</span></h3>${l.sort((a,b)=>a.ech.localeCompare(b.ech)).map(trow).join("")}</section>`:"").join("")+(L.length?"":`<div class="card empty">Aucune tâche. Créez votre première tâche.</div>`)};
+function trow(t){const o=U(t.owner),e=ESP(t.esp);return `<div class="trow" data-act="open" data-id="${t.id}" tabindex="0" role="button" aria-label="${esc(t.titre)}"><button class="ck ${t.statut==="Terminée"?"done":""}" data-act="quickDone" data-id="${t.id}" aria-label="${t.statut==="Terminée"?"Clôturée":"Clôturer la tâche"}" ${t.statut==="Terminée"||!canEdit(t)?"disabled":""}></button><div class="tt">${t.prive?I("lock",13)+" ":""}${esc(t.titre)}${repB(t)}<small>${esc(e?.nom||"")}${o.id!==me().id?" · "+esc(uname(o)):""}</small></div><span class="hm">${chipP(t.prio)}</span><span class="hm">${chipS(t)}</span><span class="dd">${dueTxt(t)}</span></div>`}
+const canEdit=t=>t.owner===me().id||isSup(me(),t.owner);
+
+R.tableau=()=>{UI.scope=UI.scope||"moi";const L=scopeTasks();const by={};L.forEach(t=>(by[t.esp]=by[t.esp]||[]).push(t));
+  return head("Tableau","Vue par projet et par espace. Cliquez sur une ligne pour ouvrir la tâche.",newBtn+`<button class="btn sec" data-act="exportX">Exporter Excel</button>`)+filtersBar()+
+  (Object.keys(by).length?Object.entries(by).sort((a,b)=>ESP(a[0]).nom.localeCompare(ESP(b[0]).nom)).map(([eid,ts])=>{const e=ESP(eid);return `<div class="card" style="padding:0;overflow:hidden;margin-bottom:14px"><div style="padding:12px 14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="margin:0;font-size:16px">${esc(e.nom)}</h2><span style="font-size:12.5px;color:var(--mut)">${ts.filter(isOpen).length} ouvertes · ${ts.filter(isLate).length} en retard · ${ts.filter(t=>t.statut==="Terminée").length} clôturées</span></div><div class="scroll"><table class="t mt"><thead><tr><th>Tâche</th><th>Responsable</th><th style="text-align:center">Statut</th><th>Priorité</th><th>Échéance initiale</th><th>Échéance</th><th class="n">Avancement</th></tr></thead><tbody>${ts.sort((a,b)=>(isOpen(b)-isOpen(a))||a.ech.localeCompare(b.ech)).map(t=>`<tr class="cl" data-act="open" data-id="${t.id}"><td style="min-width:240px">${t.prive?I("lock",13)+" ":""}${esc(t.titre)}${repB(t)}</td><td style="white-space:nowrap"><span class="av s">${esc(ini(U(t.owner)))}</span> ${esc(uname(U(t.owner)))}</td><td class="st"><span class="sc" style="background:${isLate(t)?"#c62238":ST_BG[t.statut]}">${isLate(t)?"En retard":esc(t.statut)}</span></td><td>${chipP(t.prio)}</td><td style="white-space:nowrap">${fd(t.echInit)}</td><td style="white-space:nowrap">${t.ech!==t.echInit?`<b>${fd(t.ech)}</b>`:fd(t.ech)}</td><td class="n"><div class="pbar" style="display:inline-block;vertical-align:middle"><i style="width:${t.avanc}%"></i></div> ${t.avanc} %</td></tr>`).join("")}</tbody></table></div></div>`}).join(""):`<div class="card empty">Aucune tâche pour ces filtres.</div>`)};
+
+R.kanban=()=>{UI.scope=UI.scope||"moi";const L=scopeTasks().filter(t=>t.statut!=="Annulée"&&(t.statut!=="Terminée"||t.cloture.slice(0,10)>=addD(TODAY,-21)));
+  return head("Kanban","Faites glisser une carte pour changer son statut. Les cartes clôturées depuis plus de 3 semaines sont masquées.",newBtn)+filtersBar()+
+  `<div class="board">${STATUTS.slice(0,4).map(s=>{const ts=L.filter(t=>t.statut===s).sort((a,b)=>a.ech.localeCompare(b.ech));return `<section class="col" data-drop="${s}" aria-label="${s}"><h3><span class="chip dot ${ST_C[s]}">${s}</span><span>${ts.length}</span></h3>${ts.slice(0,60).map(t=>`<article class="kc" draggable="${canEdit(t)}" data-drag="${t.id}" data-act="open" data-id="${t.id}"><div class="tg">${esc(ESP(t.esp).nom)}</div><b>${t.prive?I("lock",12)+" ":""}${esc(t.titre)}${repB(t)}</b><div class="ft"><span><span class="av s">${esc(ini(U(t.owner)))}</span> ${chipP(t.prio)}</span>${dueTxt(t)}</div></article>`).join("")}${ts.length>60?`<p class="empty">+ ${ts.length-60} autres</p>`:""}</section>`}).join("")}</div>`};
+AFTER.kanban=()=>{document.querySelectorAll("[data-drag]").forEach(c=>c.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",c.dataset.drag)}));
+  document.querySelectorAll("[data-drop]").forEach(col=>{col.addEventListener("dragover",e=>{e.preventDefault();col.classList.add("over")});col.addEventListener("dragleave",()=>col.classList.remove("over"));col.addEventListener("drop",e=>{e.preventDefault();col.classList.remove("over");const t=DB.tasks.find(x=>x.id===e.dataTransfer.getData("text/plain"));if(t)setStatus(t,col.dataset.drop)})})};
+
+R.chronologie=()=>{UI.scope=UI.scope||"moi";const L=scopeTasks().filter(t=>isOpen(t)||t.cloture.slice(0,10)>=addD(TODAY,-30)).sort((a,b)=>(a.debut||a.creee).localeCompare(b.debut||b.creee)).slice(0,80);
+  const start=addD(TODAY,-42),end=addD(TODAY,56),span=diffD(end,start);const x=d=>Math.max(0,Math.min(100,diffD(d,start)/span*100));
+  const weeks=[];for(let d=start;d<=end;d=addD(d,7))weeks.push(d);
+  return head("Chronologie","Six semaines passées et huit à venir. Le trait vertical gris marque l'échéance initiale, la barre s'étend jusqu'à l'échéance en vigueur.",newBtn)+filtersBar()+
+  `<div class="card" style="padding:0"><div class="scroll"><div class="gantt"><div class="gh"><div style="padding:6px 10px">Tâche</div><div class="gweeks">${weeks.map(w=>`<span style="left:${x(w)}%">${fdS(w)}</span>`).join("")}</div></div>${L.map(t=>{const s=t.debut||t.creee.slice(0,10),e2=t.statut==="Terminée"?t.cloture.slice(0,10):(t.ech<TODAY?TODAY:t.ech);const c=isLate(t)?"#c62238":ST_BG[t.statut];return `<div class="gr" data-act="open" data-id="${t.id}"><div class="gl" title="${esc(t.titre)}"><span class="av s">${esc(ini(U(t.owner)))}</span> ${esc(t.titre)}</div><div class="gtrack"><span class="gb" style="left:${x(s)}%;width:${Math.max(.6,x(e2)-x(s))}%;background:${c}"></span>${t.echInit!==t.ech?`<span class="gi" style="left:${x(t.echInit)}%" title="Échéance initiale ${fd(t.echInit)}"></span>`:""}<span class="gtoday" style="left:${x(TODAY)}%"></span></div></div>`}).join("")||`<p class="empty">Aucune tâche.</p>`}</div></div></div>`};
+
+R.espaces=()=>{const L=DB.tasks.filter(t=>canSee(t)&&!t.prive);const by=e=>L.filter(t=>t.esp===e.id);
+  const card=e=>{const ts=by(e);if(!ts.length&&e.type!=="projet")return"";const late=ts.filter(isLate).length,op=ts.filter(isOpen).length,cl=ts.filter(t=>t.statut==="Terminée").length;const h=!op?"g":late/op>.3?"r":late?"y":"g";const tot=op+cl;
+    return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h3 style="font-size:15.5px">${esc(e.nom)}</h3><span class="chip dot ${h}">${h==="g"?"Bonne santé":h==="y"?"À surveiller":"En difficulté"}</span></div><p style="margin:6px 0 10px;color:var(--mut);font-size:13px">${esc(e.dir)} · ${e.type==="projet"?"Chef de projet : "+esc(uname(U(e.chef))):e.type==="instruction"?"Suivi par le cabinet":"Tâches courantes hors projet"}${e.fin?" · fin prévue "+fd(e.fin):""}</p><div class="meter" style="margin-bottom:8px"><i style="width:${tot?cl/tot*100:0}%;background:var(--pri)"></i></div><div style="display:flex;justify-content:space-between;font-size:13px"><span>${cl} clôturées / ${tot}</span><span class="${late?"late":""}">${late} en retard</span></div><button class="btn sec sm" style="margin-top:10px" data-act="goEsp" data-id="${e.id}">Voir les tâches</button></div>`};
+  const sec=(t,ty)=>{const c=DB.espaces.filter(e=>e.type===ty).map(card).join("");return c?`<h2 style="font-size:18px;margin:18px 0 10px">${t}</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px">${c}</div>`:""};
+  return head("Projets et espaces","Chaque tâche appartient à un projet, à l'espace Management de sa direction (tâches courantes) ou aux Instructions.",me().roles.admin||me().roles.supgen||team(me()).length?`<button class="btn" data-act="newEsp">${I("plus")} Nouveau projet</button>`:"")+sec("Projets","projet")+sec("Instructions","instruction")+sec("Management","management")};
+
+R.equipe=()=>{const v=me();const tm=team(v);const pend=DB.tasks.filter(t=>pendRep(t)&&isSup(v,t.owner)&&canSee(t));
+  const rows=tm.map(u=>{const ts=DB.tasks.filter(t=>t.owner===u.id);return{u,s:stats(ts,4),s12:stats(ts,12)}}).sort((a,b)=>b.s.late-a.s.late||a.u.dir.localeCompare(b.u.dir));
+  const direct=new Set(kids(v.id).map(u=>u.id));
+  return head("Mon équipe",`${tm.length} personne${tm.length>1?"s":""} dans votre périmètre${DB.obs.some(o=>o.viewer===v.id)?", dont des personnes que vous observez":""}`,newBtn)+
+  `<div class="card" style="margin-bottom:16px"><h2>Demandes de report à traiter<small>${pend.length}</small></h2>${pend.length?`<div class="scroll"><table class="t mob"><thead><tr><th>Tâche</th><th>Demandé par</th><th>Échéance actuelle</th><th>Nouvelle date</th><th class="hm">Motif</th><th></th></tr></thead><tbody>${pend.map(t=>{const r=pendRep(t);return `<tr><td><a href="#equipe" data-act="open" data-id="${t.id}">${esc(t.titre)}</a><small>${esc(ESP(t.esp).nom)}</small></td><td class="hm">${esc(uname(U(r.dem)))}</td><td class="hm">${fd(r.de)}</td><td class="hm"><b>${fd(r.a)}</b></td><td class="hm">${esc(r.motif)}${r.com?`<small>${esc(r.com)}</small>`:""}</td><td style="white-space:nowrap"><button class="btn sm" data-act="repOk" data-id="${t.id}">Approuver</button> <button class="btn sec sm" data-act="repNo" data-id="${t.id}">Refuser</button></td></tr>`}).join("")}</tbody></table></div>`:`<p class="empty">Aucune demande en attente.</p>`}</div>
+  <div class="card" style="padding:0;overflow:hidden"><div class="scroll"><table class="t mob"><thead><tr><th>Collaborateur</th><th class="n">Ouvertes</th><th class="n">En retard</th><th class="n hm">Clôturées (4 sem.)</th><th class="n hm">À l'échéance initiale (12 sem.)</th><th class="n hm">Reports par tâche</th><th class="n hm">Privées</th></tr></thead><tbody>${rows.map(({u,s,s12})=>`<tr class="cl" data-act="goWho" data-id="${u.id}"><td><b>${esc(uname(u))}</b><small>${esc(u.fonction)} · ${esc(u.dir)}${direct.has(u.id)?" · rattachement direct":""}</small></td><td class="n">${s.open}</td><td class="n ${s.late?"late":""}">${s.late}</td><td class="n hm">${s.closed}</td><td class="n hm">${pct(s12.onInit)}</td><td class="n hm">${s12.rep==null?"–":s12.rep.toFixed(1)}</td><td class="n hm">${s.priv}</td></tr>`).join("")}</tbody></table></div></div>`};
+
+R.pilotage=()=>{const v=me(),W=UI.period;const glob=isGlobal(v);
+  const owners=[...vo()].filter(id=>id!==v.id||!glob);const ts=DB.tasks.filter(t=>owners.includes(t.owner)&&!t.prive);
+  const s=stats(ts,W);
+  const groups=glob?DIRS.map(([d,lib])=>({k:d,lib:d,title:lib,ids:DB.users.filter(u=>u.dir===d).map(u=>u.id)})):kids(v.id).map(u=>({k:u.id,lib:uname(u),title:u.fonction,ids:[u.id,...desc(u.id)]}));
+  const gstats=groups.map(g=>({g,s:stats(DB.tasks.filter(t=>g.ids.includes(t.owner)),W)})).filter(x=>x.s.open+x.s.closed>0);
+  const cls=(v,good,bad,inv)=>v==null?"h0":inv?(v<=good?"hg":v<=bad?"hy":"hr"):(v>=good?"hg":v>=bad?"hy":"hr");
+  const wk=[];for(let i=11;i>=0;i--){const a=addD(TODAY,-7*i-6),b=addD(TODAY,-7*i);wk.push({l:fdS(b),c:ts.filter(t=>t.creee.slice(0,10)>=a&&t.creee.slice(0,10)<=b).length,d:ts.filter(t=>t.statut==="Terminée"&&t.cloture.slice(0,10)>=a&&t.cloture.slice(0,10)<=b).length})}const mx=Math.max(1,...wk.map(w=>Math.max(w.c,w.d)));
+  const mot={};ts.forEach(t=>t.reports.filter(r=>r.statut==="Approuvé"&&r.t.slice(0,10)>=addD(TODAY,-7*W)).forEach(r=>mot[r.motif]=(mot[r.motif]||0)+1));const mm=Object.entries(mot).sort((a,b)=>b[1]-a[1]);const mmx=mm[0]?.[1]||1;
+  const ins=DB.tasks.filter(t=>t.origine==="instruction"&&canSee(t));
+  return head(glob?"Pilotage du ministère":"Tableau de bord de mon équipe",`${glob?"Toutes les directions":"Votre périmètre"} · ${W} dernières semaines pour les indicateurs de clôture`,`<div class="seg" role="group" aria-label="Période">${[4,12].map(n=>`<button data-act="period" data-v="${n}" aria-pressed="${W===n}">${n} semaines</button>`).join("")}</div><button class="btn sec" data-act="digestPrev">Aperçu de la synthèse hebdomadaire</button>`)+
+  `<div class="kpis">${kpi(s.open,"tâches ouvertes","b")}${kpi(s.late,"en retard","r")}${kpi(s.closed,"clôturées sur la période","g")}${kpi(pct(s.onInit),"à l'échéance initiale")}${kpi(pct(s.onCur),"à l'échéance révisée")}${kpi(s.rep==null?"–":s.rep.toFixed(2),"reports par tâche","y")}${kpi(s.pend,"reports en attente de décision")}</div>
+  <div class="card" style="margin-bottom:16px"><h2>${glob?"Exécution par direction":"Exécution par collaborateur direct (avec son équipe)"}<small>cliquez sur une ligne pour voir le détail</small></h2><div class="scroll"><table class="hm-t"><thead><tr><th>${glob?"Direction":"Collaborateur"}</th><th>Ouvertes</th><th>En retard</th><th>Clôturées</th><th>À l'échéance initiale</th><th>À l'échéance révisée</th><th>Retard moyen</th><th>Reports / tâche</th><th>Âge moyen des ouvertes</th></tr></thead><tbody>${gstats.map(({g,s})=>{const lr=s.open?s.late/s.open:null;return `<tr data-act="drill" data-id="${esc(g.k)}" data-glob="${glob?1:0}"><td title="${esc(g.title)}">${esc(g.lib)}</td><td class="h0">${s.open}</td><td class="${cls(lr,.1,.3,1)}">${s.late}</td><td class="h0">${s.closed}</td><td class="${cls(s.onInit,.8,.6)}">${pct(s.onInit)}</td><td class="${cls(s.onCur,.9,.75)}">${pct(s.onCur)}</td><td class="${cls(s.lateAvg,3,7,1)}">${s.lateAvg==null?"–":Math.round(s.lateAvg)+" j"}</td><td class="${cls(s.rep,.2,.5,1)}">${s.rep==null?"–":s.rep.toFixed(2)}</td><td class="${cls(s.age,15,30,1)}">${s.age==null?"–":Math.round(s.age)+" j"}</td></tr>`}).join("")}</tbody></table></div><p style="font-size:12.5px;color:var(--mut);margin:10px 0 0">L'écart entre « échéance initiale » et « échéance révisée » montre si les délais sont tenus réellement ou grâce aux reports.</p></div>
+  <div class="grid3"><div class="card"><h2>Flux hebdomadaire<small>tâches créées et clôturées</small></h2><div class="flow">${wk.map(w=>`<div title="Semaine au ${w.l} : ${w.c} créées, ${w.d} clôturées"><i style="height:${w.c/mx*100}%;background:#9fb3a8"></i><i style="height:${w.d/mx*100}%;background:var(--pri)"></i><span>${w.l}</span></div>`).join("")}</div><div class="lgd"><span><i style="background:#9fb3a8"></i>Créées</span><span><i style="background:var(--pri)"></i>Clôturées</span></div></div>
+  <div class="card"><h2>Motifs de report<small>${W} sem.</small></h2><div class="bars">${mm.map(([m,n])=>`<div class="bar"><span>${esc(m)}</span><div class="meter"><i style="width:${n/mmx*100}%;background:var(--o)"></i></div><em>${n}</em></div>`).join("")||`<p class="empty">Aucun report.</p>`}</div></div></div>
+  <div class="card" style="margin-top:16px"><h2>Instructions<small>${ins.filter(isOpen).length} ouvertes · ${ins.filter(isLate).length} en retard</small></h2>${insTable(ins.slice(0,8))}<a href="#instructions" style="font-size:13.5px">Toutes les instructions →</a></div>`};
+function insTable(L){return L.length?`<div class="scroll"><table class="t mob"><thead><tr><th>Instruction</th><th class="hm">Référence</th><th>Responsable</th><th class="hm">Échéance</th><th>Statut</th></tr></thead><tbody>${L.sort((a,b)=>isLate(b)-isLate(a)||a.ech.localeCompare(b.ech)).map(t=>`<tr class="cl" data-act="open" data-id="${t.id}"><td>${esc(t.titre)}${repB(t)}</td><td class="hm">${esc(t.ref)}</td><td class="hm">${esc(uname(U(t.owner)))}<small>${esc(U(t.owner).dir)}</small></td><td class="hm">${dueTxt(t)}</td><td>${isLate(t)?`<span class="chip dot r">En retard</span>`:chipS(t)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">Aucune instruction.</p>`}
+R.instructions=()=>{const L=DB.tasks.filter(t=>t.origine==="instruction"&&canSee(t));const v=me();
+  return head("Instructions","Instructions de la Ministre et du cabinet : priorité maximale, jamais privées, reports soumis à l'émetteur.",v.roles.supgen?`<button class="btn" data-act="newIns">${I("plus")} Nouvelle instruction</button>`:"")+`<div class="kpis">${kpi(L.length,"instructions")}${kpi(L.filter(isOpen).length,"en cours","b")}${kpi(L.filter(isLate).length,"en retard","r")}${kpi(pct(L.filter(t=>t.statut==="Terminée").length?L.filter(t=>t.statut==="Terminée"&&t.cloture.slice(0,10)<=t.echInit).length/L.filter(t=>t.statut==="Terminée").length:null),"exécutées dans le délai initial","g")}</div><div class="card" style="padding:0;overflow:hidden">${insTable(L)}</div>`};
+
+/* ---------- Administration ---------- */
+R.organigramme=()=>{const L=[...DB.users].sort((a,b)=>DIRS.findIndex(d=>d[0]===a.dir)-DIRS.findIndex(d=>d[0]===b.dir)||depth(a)-depth(b));
+  const opts=(sel,ex)=>`<option value="">— Aucun (sommet) —</option>`+DB.users.filter(u=>u.id!==ex).map(u=>`<option value="${u.id}" ${u.id===sel?"selected":""}>${esc(uname(u))} · ${esc(u.dir)}</option>`).join("");
+  return head("Utilisateurs et organigramme","Définissez le supérieur principal de chaque personne et les observateurs supplémentaires. La visibilité se calcule automatiquement.",`<button class="btn" data-act="newUser">${I("plus")} Ajouter un utilisateur</button>`)+
+  `<div class="card" style="padding:0;overflow:hidden"><div class="scroll"><table class="t"><thead><tr><th>Utilisateur</th><th>Direction</th><th>Supérieur principal</th><th>Observé par</th><th>Superviseur général</th><th>Admin</th><th>Actif</th></tr></thead><tbody>${L.map(u=>`<tr><td style="min-width:200px"><span style="padding-left:${Math.min(depth(u),5)*12}px"></span><b>${esc(uname(u))}</b><small style="padding-left:${Math.min(depth(u),5)*12}px">${esc(u.fonction)} · ${esc(u.email)}</small></td><td><select class="in" style="min-height:34px;font-size:13px;width:auto" data-u="dir" data-id="${u.id}" aria-label="Direction">${DIRS.map(d=>`<option ${d[0]===u.dir?"selected":""}>${d[0]}</option>`).join("")}</select></td><td><select class="in" style="min-height:34px;font-size:13px;min-width:200px" data-u="sup" data-id="${u.id}" aria-label="Supérieur de ${esc(uname(u))}">${opts(u.sup,u.id)}</select></td><td style="min-width:180px">${DB.obs.filter(o=>o.subject===u.id).map(o=>`<span class="chip" style="margin:2px">${esc(uname(U(o.viewer)))}${o.cascade?" +équipe":""} <button class="btn ghost sm" style="min-height:20px;padding:0 4px" data-act="delObs" data-v="${o.viewer}" data-id="${u.id}" aria-label="Retirer l'observateur">✕</button></span>`).join("")}<button class="btn ghost sm" data-act="addObs" data-id="${u.id}">+ observateur</button></td><td><label class="sw"><input type="checkbox" data-u="supgen" data-id="${u.id}" ${u.roles.supgen?"checked":""} aria-label="Superviseur général"><span></span></label></td><td><label class="sw"><input type="checkbox" data-u="admin" data-id="${u.id}" ${u.roles.admin?"checked":""} aria-label="Administrateur"><span></span></label></td><td><label class="sw"><input type="checkbox" data-u="actif" data-id="${u.id}" ${u.actif?"checked":""} aria-label="Actif"><span></span></label></td></tr>`).join("")}</tbody></table></div></div>`};
+const depth=u=>ancestors(u.id).length;
+R["qui-voit-qui"]=()=>{const sel=UI.vv||DB.users.find(u=>u.nom==="KPOSSOU")?.id;const u=U(sel);const v0=SES.uid;
+  SES.uid=u.id;VO=null;const own=[...visibleOwners(u)].filter(id=>id!==u.id);const visT=DB.tasks.filter(t=>canSee(t,u)).length;SES.uid=v0;VO=null;
+  const why=id=>{if(isGlobal(u))return u.roles.admin?"Administrateur":"Superviseur général";const d=desc(u.id);if(d.includes(id)){const lv=ancestors(id).indexOf(u.id)+1;return lv===1?"Rattachement direct":"Hiérarchie, niveau "+lv}const o=DB.obs.find(o=>o.viewer===u.id&&(o.subject===id||(o.cascade&&desc(o.subject).includes(id))));return o?"Observateur":"–"};
+  const watchers=DB.users.filter(x=>x.id!==u.id&&(ancestors(u.id).includes(x.id)||isGlobal(x)||DB.obs.some(o=>o.viewer===x.id&&o.subject===u.id)));
+  return head("Qui voit qui","Simulez la visibilité d'une personne avant de modifier l'organigramme.")+`<div class="tools"><select class="in s" id="vvSel" aria-label="Personne">${DB.users.map(x=>`<option value="${x.id}" ${x.id===u.id?"selected":""}>${esc(uname(x))} · ${esc(x.fonction)} · ${esc(x.dir)}</option>`).join("")}</select></div>
+  <div class="kpis">${kpi(own.length,"personnes dont elle voit les tâches","b")}${kpi(visT,"tâches visibles")}${kpi(watchers.length,"personnes qui voient ses tâches","y")}</div>
+  <div class="grid2"><div class="card"><h2>${esc(uname(u))} voit les tâches de</h2><div class="scroll" style="max-height:480px;overflow-y:auto"><table class="t"><tbody>${own.map(id=>`<tr><td>${esc(uname(U(id)))}<small>${esc(U(id).fonction)} · ${esc(U(id).dir)}</small></td><td style="white-space:nowrap">${esc(why(id))}</td></tr>`).join("")||`<tr><td class="empty">Seulement ses propres tâches.</td></tr>`}</tbody></table></div></div>
+  <div class="card"><h2>Ses tâches sont vues par</h2><table class="t"><tbody>${watchers.map(x=>`<tr><td>${esc(uname(x))}<small>${esc(x.fonction)} · ${esc(x.dir)}</small></td><td style="white-space:nowrap">${isGlobal(x)?(x.roles.admin?"Administrateur":"Superviseur général"):ancestors(u.id).includes(x.id)?(u.sup===x.id?"Supérieur principal":"Hiérarchie"):"Observateur"}</td></tr>`).join("")}</tbody></table><p style="font-size:12.5px;color:var(--mut);margin:10px 0 0">Les tâches privées restent visibles de leur seul auteur.</p></div></div>`};
+R.regles=()=>{const P=DB.params;const num=(k,l,d,min,max)=>`<div class="prow"><div><b>${l}</b><span>${d}</span></div><input class="in" type="number" min="${min}" max="${max}" data-p="${k}" value="${P[k]}" aria-label="${esc(l)}"></div>`;const sw=(k,l,d)=>`<div class="prow"><div><b>${l}</b><span>${d}</span></div><label class="sw"><input type="checkbox" data-p="${k}" ${P[k]?"checked":""} aria-label="${esc(l)}"><span></span></label></div>`;const sel=(k,l,d,o)=>`<div class="prow"><div><b>${l}</b><span>${d}</span></div><select class="in" data-p="${k}" aria-label="${esc(l)}">${o.map(x=>`<option ${x===P[k]?"selected":""}>${x}</option>`).join("")}</select></div>`;
+  return head("Règles et notifications","Réglages appliqués à toute la plateforme. Chaque modification est inscrite au journal d'audit.")+
+  `<div class="grid2"><div class="card"><h2>Règles de gestion</h2>${num("privMax","Tâches privées : nombre maximum","Tâches ouvertes qu'un agent peut garder pour lui.",0,20)}${num("privPct","Tâches privées : part maximum (%)","Part de ses tâches ouvertes.",0,100)}${num("reopenDays","Délai de réouverture (jours)","Le supérieur peut rouvrir une tâche clôturée pendant ce délai.",0,60)}<div class="prow"><div><b>Reports d'échéance</b><span>Toute tâche non privée ne peut être reportée que par le supérieur ; l'agent soumet une demande motivée. L'échéance initiale n'est modifiable que par le supérieur.</span></div><span class="chip g">Toujours actif</span></div></div>
+  <div class="card"><h2>Notifications par e-mail</h2>${sw("mailAssign","Assignation","E-mail à l'agent dès qu'un supérieur lui assigne une tâche.")}${sw("mailReport","Reports","E-mail au supérieur pour chaque demande, et à l'agent pour chaque décision.")}${num("rappelJ","Rappel avant échéance (jours)","Rappel envoyé au responsable.",0,10)}${num("relanceJours","Relance des tâches en retard (tous les n jours)","Relance au responsable, copie au supérieur à partir de la 2e relance.",1,14)}${sel("dailyHeure","Synthèse quotidienne de l'agent","Ses tâches du jour et ses retards.",["07:00","07:30","08:00","Désactivée"])}${sel("digestJour","Synthèse hebdomadaire des responsables : jour","Tâches clôturées, en retard, reportées et nouvelles de son équipe, lui compris.",["Lundi","Vendredi"])}${sel("digestHeure","Synthèse hebdomadaire : heure","",["08:00","12:00","17:00"])}${sw("supgenDigest","Note hebdomadaire aux superviseurs généraux","Indicateurs par direction, instructions en retard, projets en difficulté.")}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn sec sm" data-act="runRelances">Simuler les relances du jour</button><button class="btn sec sm" data-act="runDigests">Simuler les synthèses hebdomadaires</button></div></div></div>`};
+R["boite-envoi"]=()=>head("E-mails envoyés","Dans la maquette, les e-mails ne partent pas : ils sont listés ici pour vérifier leur contenu.",`<button class="btn sec" data-act="runDigests">Simuler les synthèses</button>`)+(DB.mails.length?DB.mails.slice(0,80).map(m=>`<details class="mail"><summary><b>${esc(m.subject)}</b><small>${ft(m.t)}</small><small>À : ${esc(m.toName)} &lt;${esc(m.to)}&gt;</small></summary><pre>${esc(m.body)}</pre></details>`).join(""):`<div class="card empty">Aucun e-mail pour l'instant. Assignez une tâche ou simulez les synthèses.</div>`);
+R.journal=()=>{const q=UI.q.toLowerCase();const L=DB.logs.filter(l=>!q||(uname(U(l.uid))+" "+l.action+" "+l.objet+" "+l.det).toLowerCase().includes(q)).slice(0,200);
+  return head("Journal d'audit","Toutes les actions effectuées sur la plateforme. Le journal ne peut pas être modifié.",`<button class="btn sec" data-act="exportLog">Exporter CSV</button>`)+`<div class="tools"><input class="in s" id="fQ" type="search" placeholder="Filtrer" value="${esc(UI.q)}"></div><div class="card" style="padding:0;overflow:hidden"><div class="scroll"><table class="t mob"><thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th class="hm">Objet</th><th class="hm">Détail</th></tr></thead><tbody>${L.map(l=>`<tr><td style="white-space:nowrap">${ft(l.t)}</td><td>${esc(uname(U(l.uid)))}</td><td><span class="chip">${esc(l.action)}</span></td><td class="hm">${esc(l.objet)}</td><td class="hm">${esc(l.det)}</td></tr>`).join("")}</tbody></table></div></div>`};
+
+/* ============================ DÉTAIL D'UNE TÂCHE ============================ */
+function openTask(id){const t=DB.tasks.find(x=>x.id===id);if(!t||!canSee(t))return;const v=me(),o=U(t.owner),e=ESP(t.esp);const own=t.owner===v.id,sup=isSup(v,t.owner),pr=pendRep(t);
+  const nRep=t.reports.filter(r=>r.statut==="Approuvé").length;const canReopen=sup&&t.statut==="Terminée"&&diffD(TODAY,t.cloture)<=DB.params.reopenDays;
+  drawer(`<div class="dh"><div><div style="font-size:12.5px;color:var(--mut);margin-bottom:4px">${esc(e.nom)}${t.ref?" · "+esc(t.ref):""}</div><h2>${t.prive?I("lock",16)+" ":""}${esc(t.titre)}</h2></div><button class="xb" data-act="close" aria-label="Fermer">✕</button></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">${isLate(t)?`<span class="chip dot r">En retard de ${diffD(TODAY,t.ech)} j</span>`:""}${chipS(t)}${chipP(t.prio)}<span class="chip">${esc(ORIG[t.origine])}</span>${t.prive?`<span class="chip">Privée</span>`:""}${nRep?`<span class="chip o">${nRep} report${nRep>1?"s":""}</span>`:""}</div>
+  ${pr?`<div class="note"><b>Demande de report en attente</b> : du ${fd(pr.de)} au ${fd(pr.a)}. Motif : ${esc(pr.motif)}${pr.com?" – "+esc(pr.com):""}.${sup?`<div style="margin-top:8px;display:flex;gap:6px"><button class="btn sm" data-act="repOk" data-id="${t.id}">Approuver</button><button class="btn sec sm" data-act="repNo" data-id="${t.id}">Refuser</button></div>`:""}</div>`:""}
+  <div class="meta"><div><span>Responsable</span>${esc(uname(o))}<br><small style="color:var(--mut)">${esc(o.fonction)} · ${esc(o.dir)}</small></div><div><span>Créée par</span>${esc(uname(U(t.by)))}</div><div><span>Contributeurs</span>${t.contrib.map(c=>esc(uname(U(c)))).join(", ")||"–"}</div></div>
+  <h3 style="font-size:14px;margin:16px 0 8px">Traçabilité des dates</h3>
+  <div class="dates"><div><span>Création</span><b>${ft(t.creee)}</b></div><div><span>Assignation</span><b>${fd(t.assignee)}</b></div><div><span>Démarrage effectif</span><b>${fd(t.debut)}</b></div><div><span>Échéance initiale</span><b>${fd(t.echInit)}</b></div><div><span>Échéance en vigueur</span><b class="${isLate(t)?"late":""}">${fd(t.ech)}</b></div><div><span>Clôture</span><b>${t.cloture?ft(t.cloture):"–"}</b>${t.cloture?`<small style="display:block;color:${t.cloture.slice(0,10)<=t.echInit?"var(--pri)":"var(--r)"}">${t.cloture.slice(0,10)<=t.echInit?"Dans le délai initial":"Après l'échéance initiale"}</small>`:""}</div></div>
+  ${t.desc?`<p style="margin:14px 0 0">${esc(t.desc)}</p>`:""}
+  ${(own||sup)&&t.statut!=="Annulée"?`<div class="box"><h3>Mettre à jour</h3><div class="grid2"><div class="fld"><label for="dSt">Statut</label><select class="in" id="dSt" data-id="${t.id}">${STATUTS.map(s=>`<option ${s===t.statut?"selected":""} ${s==="Terminée"&&t.statut==="Terminée"&&!canReopen?"":""}>${s}</option>`).join("")}</select></div><div class="fld"><label for="dAv">Avancement : <span id="dAvL">${t.avanc}</span> %</label><input type="range" id="dAv" data-id="${t.id}" min="0" max="100" step="10" value="${t.avanc}" style="width:100%;accent-color:var(--pri)"></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${isOpen(t)?(t.prive&&own?`<button class="btn sec sm" data-act="privDate" data-id="${t.id}">Modifier l'échéance</button>`:own&&!sup?(pr?"":`<button class="btn sec sm" data-act="askRep" data-id="${t.id}">Demander un report</button>`):"")+(sup?`<button class="btn sec sm" data-act="supRep" data-id="${t.id}">Reporter l'échéance</button><button class="btn sec sm" data-act="editInit" data-id="${t.id}">Corriger l'échéance initiale</button>`:""):""}${canReopen?`<button class="btn sec sm" data-act="reopen" data-id="${t.id}">Rouvrir</button>`:""}${own&&isOpen(t)?privBtn(t):""}</div></div>`:""}
+  ${t.reports.length?`<div class="box"><h3>Historique des échéances</h3><div class="scroll"><table class="t"><thead><tr><th>Date</th><th>De</th><th>À</th><th>Motif</th><th>Décision</th></tr></thead><tbody>${t.reports.map(r=>`<tr><td style="white-space:nowrap">${ft(r.t)}</td><td>${fd(r.de)}</td><td>${fd(r.a)}</td><td>${esc(r.motif)}${r.com?`<small>${esc(r.com)}</small>`:""}</td><td><span class="chip ${r.statut==="Approuvé"?"g":r.statut==="Refusé"?"r":"b"}">${esc(r.statut)}</span>${r.par?`<small>${esc(uname(U(r.par)))}</small>`:""}</td></tr>`).join("")}</tbody></table></div></div>`:""}
+  <div class="box"><h3>Commentaires</h3>${t.comments.map(c=>`<p style="margin:0 0 8px;font-size:13.5px"><b>${esc(uname(U(c.uid)))}</b> <small style="color:var(--mut)">${ft(c.t)}</small><br>${esc(c.txt)}</p>`).join("")||`<p style="color:var(--mut);font-size:13.5px;margin:0 0 8px">Aucun commentaire.</p>`}<div style="display:flex;gap:8px"><input class="in" id="cTxt" placeholder="Ajouter un commentaire" aria-label="Commentaire"><button class="btn sm" data-act="comment" data-id="${t.id}">Envoyer</button></div></div>
+  <div class="box"><h3>Historique</h3><ul class="tl">${[...t.hist].reverse().map(h=>`<li>${esc(h.txt)}<br><small>${esc(uname(U(h.uid)))} · ${ft(h.t)}</small></li>`).join("")}</ul></div>`)}
+function privBtn(t){if(t.prive)return `<button class="btn ghost sm" data-act="togPriv" data-id="${t.id}">Rendre visible</button>`;const why=privBlock(t);return why?`<span style="font-size:12.5px;color:var(--mut);align-self:center" title="${esc(why)}">${I("lock",12)} Ne peut pas être privée</span>`:`<button class="btn ghost sm" data-act="togPriv" data-id="${t.id}">Rendre privée</button>`}
+function privBlock(t){if(t.origine==="instruction")return "Une instruction ne peut pas être privée.";if(t.by!==t.owner)return "Une tâche assignée par un supérieur ne peut pas être privée.";if(t.contrib.length)return "Une tâche partagée ne peut pas être privée.";if(ESP(t.esp).type==="projet")return "Une tâche de projet ne peut pas être privée.";const P=DB.params;const mine=DB.tasks.filter(x=>x.owner===t.owner&&isOpen(x));const priv=mine.filter(x=>x.prive).length;if(priv+1>P.privMax)return `Quota atteint : ${P.privMax} tâches privées au maximum.`;if((priv+1)/Math.max(1,mine.length)*100>P.privPct&&priv+1>1)return `Quota atteint : ${P.privPct} % de vos tâches ouvertes au maximum.`;return ""}
+
+/* ============================ ACTIONS SUR LES TÂCHES ============================ */
+const hist=(t,txt)=>t.hist.push({t:nowS(),uid:SES.uid,txt});
+function setStatus(t,s){const v=me();if(!canEdit(t)){toast("Vous ne pouvez pas modifier cette tâche.");return}if(t.statut===s)return;
+  if(t.statut==="Terminée"&&!(isSup(v,t.owner)&&diffD(TODAY,t.cloture)<=DB.params.reopenDays)){toast("Seul le supérieur peut rouvrir une tâche clôturée, dans un délai de "+DB.params.reopenDays+" jours.");route();return}
+  const old=t.statut;t.statut=s;if(s==="En cours"&&!t.debut)t.debut=TODAY;if(s==="Terminée"){t.cloture=nowS();t.avanc=100;const sup=U(t.owner).sup;if(t.by!==t.owner)mail(t.by,`Tâche terminée : ${t.titre}`,`Bonjour,\n\n${uname(U(t.owner))} a clôturé la tâche « ${t.titre} »${t.cloture.slice(0,10)<=t.echInit?", dans le délai initial":", après l'échéance initiale du "+fd(t.echInit)}.\n\nPortail MCI · Suivi des tâches`)}else if(old==="Terminée"){t.cloture="";log("Réouverture",t.titre,"")}
+  hist(t,`Statut : ${old} → ${s}`);log(s==="Terminée"?"Clôture":"Changement de statut",t.titre,`${old} → ${s}`);persist();toast("Statut mis à jour : "+s);if($("layer").innerHTML)openTask(t.id);const k=location.hash.slice(1);$("main").innerHTML=R[PAGES[k]?k:"mes-taches"]();AFTER[k]?.();nav(PAGES[k]?k:"mes-taches")}
+function decide(t,ok,motif){const r=pendRep(t);if(!r)return;r.statut=ok?"Approuvé":"Refusé";r.par=SES.uid;r.dec=nowS();if(ok){t.ech=r.a;hist(t,`Échéance reportée du ${fd(r.de)} au ${fd(r.a)} (approuvé)`)}else hist(t,`Demande de report refusée${motif?" : "+motif:""}`);
+  log(ok?"Report approuvé":"Report refusé",t.titre,`${fd(r.de)} → ${fd(r.a)}`);if(DB.params.mailReport)mail(r.dem,`Votre demande de report a été ${ok?"approuvée":"refusée"}`,`Bonjour,\n\nVotre demande de report de la tâche « ${t.titre} » au ${fd(r.a)} a été ${ok?"approuvée":"refusée"} par ${uname(me())}.${ok?"":"\nL'échéance reste fixée au "+fd(t.ech)+"."}\n\nPortail MCI · Suivi des tâches`);persist();toast(ok?"Report approuvé.":"Report refusé.");route();openTask(t.id)}
+
+/* ============================ SYNTHÈSES (simulation) ============================ */
+function digestFor(u){const ids=[u.id,...desc(u.id)];const ts=DB.tasks.filter(t=>ids.includes(t.owner)&&!t.prive);const wk=addD(TODAY,-7);
+  const cl=ts.filter(t=>t.statut==="Terminée"&&t.cloture.slice(0,10)>wk),late=ts.filter(isLate),nw=ts.filter(t=>t.creee.slice(0,10)>wk),rp=ts.filter(t=>t.reports.some(r=>r.t.slice(0,10)>wk&&r.statut==="Approuvé")),pd=ts.filter(pendRep);
+  const L=a=>a.slice(0,8).map(t=>`  • ${t.titre} (${uname(U(t.owner))}${isLate(t)?", en retard de "+diffD(TODAY,t.ech)+" j":""})`).join("\n");
+  return `Bonjour ${uname(u)},\n\nVoici la synthèse de la semaine pour votre équipe (vous compris, ${ids.length} personnes).\n\n■ Clôturées cette semaine : ${cl.length} (dont ${cl.filter(t=>t.cloture.slice(0,10)<=t.echInit).length} dans le délai initial)\n■ En retard : ${late.length}\n${L(late)}\n■ Reportées cette semaine : ${rp.length}\n■ Demandes de report à traiter : ${pd.length}\n■ Nouvelles tâches : ${nw.length}\n\nDétail : Portail MCI › Suivi des tâches › Mon équipe`}
+function supgenNote(){const rows=DIRS.slice(2).map(([d])=>{const s=stats(DB.tasks.filter(t=>U(t.owner)?.dir===d),4);return `  ${d.padEnd(6)} ouvertes ${String(s.open).padStart(3)} · en retard ${String(s.late).padStart(3)} · à l'échéance initiale ${pct(s.onInit)}`}).join("\n");const ins=DB.tasks.filter(t=>t.origine==="instruction"&&isLate(t));
+  return `Note hebdomadaire d'exécution du ${fd(TODAY)}\n\n■ Indicateurs par direction (4 dernières semaines)\n${rows}\n\n■ Instructions en retard : ${ins.length}\n${ins.map(t=>`  • ${t.titre} – ${uname(U(t.owner))}, en retard de ${diffD(TODAY,t.ech)} j`).join("\n")}\n\nTableau de bord complet : Portail MCI › Suivi des tâches › Tableau de bord`}
+
+/* ============================ EXPORTS ============================ */
+let DL=null;(async()=>{try{DL=await window.claude?.use?.("downloads")}catch(e){DL=null}})();
+async function saveFile(name,data){try{if(DL){await DL.save({filename:name,data});toast("Fichier enregistré : "+name);return true}const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();toast("Téléchargement lancé : "+name);return true}catch(e){toast(e?.code==="declined"?"Téléchargement annulé.":"Téléchargement impossible ici.");return false}}
+function loadLib(url,g){if(window[g])return Promise.resolve(window[g]);return new Promise((ok,ko)=>{const s=document.createElement("script");s.src=url;s.onload=()=>window[g]?ok(window[g]):ko(new Error("bibliothèque absente"));s.onerror=()=>ko(new Error("chargement impossible"));document.head.appendChild(s)})}
+const rowsOf=L=>[["Tâche","Projet ou espace","Type","Responsable","Direction","Créée par","Origine","Priorité","Statut","Création","Assignation","Démarrage","Échéance initiale","Échéance en vigueur","Nombre de reports","Clôture","Clôturée dans le délai initial","Jours de retard","Avancement %"],...L.map(t=>{const o=U(t.owner),e=ESP(t.esp);return[t.titre,e.nom,e.type,uname(o),o.dir,uname(U(t.by)),ORIG[t.origine],t.prio,t.statut,ft(t.creee),fd(t.assignee),fd(t.debut),fd(t.echInit),fd(t.ech),t.reports.filter(r=>r.statut==="Approuvé").length,ft(t.cloture),t.cloture?(t.cloture.slice(0,10)<=t.echInit?"Oui":"Non"):"",isOpen(t)?Math.max(0,diffD(TODAY,t.ech)):t.cloture?Math.max(0,diffD(t.cloture,t.ech)):"",t.avanc]})];
+const csv=rows=>"﻿"+rows.map(r=>r.map(v=>{v=String(v??"");return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(";")).join("\r\n");
+
+/* ============================ ÉVÉNEMENTS ============================ */
+const rerender=()=>{const k=location.hash.slice(1);$("main").innerHTML=R[PAGES[k]&&PAGES[k].ok()?k:"mes-taches"]();AFTER[k]?.()};
+document.addEventListener("click",async ev=>{const el=ev.target.closest("[data-act]");if(!el)return;const a=el.dataset.act,id=el.dataset.id;
+  if(a==="ovClose"){if(ev.target===el)closeLayer();return}
+  if(el.tagName==="A"&&a!=="open")ev.preventDefault();
+  const T=()=>DB.tasks.find(x=>x.id===id);
+  switch(a){
+  case "persona":SES={uid:id};try{sessionStorage.setItem(KEY+"-s",JSON.stringify(SES))}catch(e){}log("Connexion","Suivi des tâches","");{const pu=U(id);UI.scope=isGlobal(pu)?"tout":"moi";UI.esp="";UI.who="";UI.dir="";UI.q="";const dest=pu.roles.supgen?"pilotage":"mes-taches";location.hash==="#"+dest?route():location.hash=dest}break;
+  case "logout":SES=null;try{sessionStorage.removeItem(KEY+"-s")}catch(e){}route();break;
+  case "openNav":$("vApp").classList.add("anim","open");break;
+  case "closeNav":$("vApp").classList.remove("open");break;
+  case "close":closeLayer();break;
+  case "open":ev.preventDefault();if(ev.target.closest("[data-act=quickDone]"))return;openTask(id);break;
+  case "quickDone":ev.stopPropagation();setStatus(T(),"Terminée");break;
+  case "scope":UI.scope=el.dataset.v;UI.who="";rerender();break;
+  case "period":UI.period=+el.dataset.v;rerender();break;
+  case "goEsp":UI.esp=id;UI.scope=team(me()).length?"tout":"moi";location.hash="tableau";break;
+  case "goWho":UI.who=id;UI.scope="equipe";location.hash="tableau";break;
+  case "drill":{if(el.dataset.glob==="1"){UI.scope="tout";UI.who="";UI.q="";UI.dir=id}else{UI.who=id;UI.scope="equipe";UI.dir=""}location.hash="tableau";break}
+  case "clrDir":UI.dir="";rerender();break;
+  case "repOk":decide(T(),true);break;
+  case "repNo":modal(`<h2>Refuser la demande de report</h2><div class="fld"><label for="rnM">Motif communiqué à l'agent</label><textarea class="in" id="rnM"></textarea></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sec" data-act="close">Annuler</button><button class="btn dan" data-act="repNoOk" data-id="${id}">Refuser</button></div>`);break;
+  case "repNoOk":decide(T(),false,$("rnM").value.trim());break;
+  case "askRep":{const t=T();modal(`<h2>Demander un report</h2><p style="margin:0 0 12px;color:var(--mut);font-size:13.5px">Échéance actuelle : ${fd(t.ech)} (initiale : ${fd(t.echInit)}). La demande est envoyée à ${esc(uname(U(U(t.owner).sup)))}.</p><div class="grid2"><div class="fld"><label for="arD">Nouvelle échéance souhaitée</label><input class="in" type="date" id="arD" min="${addD(t.ech,1)}"></div><div class="fld"><label for="arM">Motif</label><select class="in" id="arM">${MOTIFS.map(m=>`<option>${m}</option>`).join("")}</select></div></div><div class="fld"><label for="arC">Précision</label><textarea class="in" id="arC"></textarea></div><p class="err" id="arE"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sec" data-act="close">Annuler</button><button class="btn" data-act="askRepOk" data-id="${id}">Envoyer la demande</button></div>`);break}
+  case "askRepOk":{const t=T(),d=$("arD").value;if(!d||d<=t.ech){$("arE").textContent="Choisissez une date postérieure à l'échéance actuelle.";return}const sup=U(t.owner).sup;t.reports.push({t:nowS(),de:t.ech,a:d,motif:$("arM").value,com:$("arC").value.trim(),dem:SES.uid,par:"",statut:"En attente"});hist(t,"Demande de report au "+fd(d));log("Demande de report",t.titre,`${fd(t.ech)} → ${fd(d)}`);if(DB.params.mailReport&&sup)mail(sup,`Demande de report : ${t.titre}`,`Bonjour,\n\n${uname(me())} demande le report de la tâche « ${t.titre} » du ${fd(t.ech)} au ${fd(d)}.\nMotif : ${$("arM").value}${$("arC").value.trim()?" – "+$("arC").value.trim():""}\nReports déjà accordés : ${t.reports.filter(r=>r.statut==="Approuvé").length}\n\nApprouver ou refuser : Portail MCI › Suivi des tâches › Mon équipe`);persist();toast("Demande envoyée à votre supérieur.");rerender();openTask(t.id);break}
+  case "supRep":case "editInit":case "privDate":{const t=T();const init=a==="editInit";modal(`<h2>${init?"Corriger l'échéance initiale":a==="privDate"?"Modifier l'échéance":"Reporter l'échéance"}</h2><p style="margin:0 0 12px;color:var(--mut);font-size:13.5px">${init?"À utiliser pour corriger une erreur de saisie : l'engagement initial sert de référence aux indicateurs.":"Échéance actuelle : "+fd(t.ech)}</p><div class="grid2"><div class="fld"><label for="srD">Nouvelle date</label><input class="in" type="date" id="srD" value="${init?t.echInit:""}"></div>${a==="privDate"?"":`<div class="fld"><label for="srM">Motif</label><select class="in" id="srM">${(init?["Erreur de saisie","Recadrage de la tâche"]:MOTIFS).map(m=>`<option>${m}</option>`).join("")}</select></div>`}</div><p class="err" id="srE"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sec" data-act="close">Annuler</button><button class="btn" data-act="supRepOk" data-v="${a}" data-id="${id}">Enregistrer</button></div>`);break}
+  case "supRepOk":{const t=T(),d=$("srD").value,k=el.dataset.v;if(!d){$("srE").textContent="Choisissez une date.";return}const m=$("srM")?.value||"";
+    if(k==="editInit"){const o=t.echInit;t.echInit=d;if(!t.reports.length)t.ech=d;hist(t,`Échéance initiale corrigée : ${fd(o)} → ${fd(d)} (${m})`);log("Correction de l'échéance initiale",t.titre,`${fd(o)} → ${fd(d)}`)}
+    else if(k==="privDate"){const o=t.ech;t.ech=d;hist(t,`Échéance modifiée : ${fd(o)} → ${fd(d)}`)}
+    else{const o=t.ech;t.reports.forEach(r=>{if(r.statut==="En attente"){r.statut="Remplacé";r.par=SES.uid}});t.reports.push({t:nowS(),de:o,a:d,motif:m,dem:SES.uid,par:SES.uid,statut:"Approuvé"});t.ech=d;hist(t,`Échéance reportée du ${fd(o)} au ${fd(d)} par le supérieur`);log("Report d'échéance",t.titre,`${fd(o)} → ${fd(d)} · ${m}`);if(DB.params.mailReport)mail(t.owner,`Nouvelle échéance : ${t.titre}`,`Bonjour,\n\n${uname(me())} a reporté l'échéance de la tâche « ${t.titre} » du ${fd(o)} au ${fd(d)}.\nMotif : ${m}\n\nPortail MCI · Suivi des tâches`)}
+    persist();toast("Échéance enregistrée.");rerender();openTask(t.id);break}
+  case "reopen":setStatus(T(),"En cours");break;
+  case "togPriv":{const t=T();if(!t.prive){const w=privBlock(t);if(w){toast(w);return}}t.prive=!t.prive;hist(t,t.prive?"Tâche rendue privée":"Tâche rendue visible");log(t.prive?"Tâche rendue privée":"Tâche rendue visible",t.prive?"(contenu masqué)":t.titre,"");persist();toast(t.prive?"Tâche privée : elle n'apparaît plus chez vos supérieurs.":"Tâche visible par vos supérieurs.");rerender();openTask(t.id);break}
+  case "comment":{const t=T(),x=$("cTxt").value.trim();if(!x)return;t.comments.push({t:nowS(),uid:SES.uid,txt:x});hist(t,"Commentaire ajouté");persist();openTask(t.id);break}
+  case "newTask":taskForm();break;
+  case "newIns":taskForm(true);break;
+  case "saveTask":saveTask(el.dataset.v==="1");break;
+  case "newEsp":modal(`<h2>Nouveau projet</h2><div class="fld"><label for="npN">Nom du projet</label><input class="in" id="npN"></div><div class="grid2"><div class="fld"><label for="npD">Direction pilote</label><select class="in" id="npD">${DIRS.map(d=>`<option ${d[0]===me().dir?"selected":""}>${d[0]}</option>`).join("")}</select></div><div class="fld"><label for="npC">Chef de projet</label><select class="in" id="npC">${[me(),...team(me())].map(u=>`<option value="${u.id}">${esc(uname(u))}</option>`).join("")}</select></div><div class="fld"><label for="npF">Fin prévue</label><input class="in" type="date" id="npF"></div></div><p class="err" id="npE"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sec" data-act="close">Annuler</button><button class="btn" data-act="newEspOk">Créer</button></div>`);break;
+  case "newEspOk":{const n=$("npN").value.trim();if(!n){$("npE").textContent="Indiquez le nom.";return}DB.espaces.push({id:"e"+Date.now().toString(36),type:"projet",nom:n,dir:$("npD").value,chef:$("npC").value,statut:"En cours",debut:TODAY,fin:$("npF").value});log("Création de projet",n,"");persist();toast("Projet créé.");route();break}
+  case "addObs":modal(`<h2>Ajouter un observateur</h2><p style="margin:0 0 12px;color:var(--mut);font-size:13.5px">L'observateur verra les tâches de ${esc(uname(U(id)))}, en plus de sa hiérarchie.</p><div class="fld"><label for="aoV">Observateur</label><select class="in" id="aoV">${DB.users.filter(u=>u.id!==id).map(u=>`<option value="${u.id}">${esc(uname(u))} · ${esc(u.dir)}</option>`).join("")}</select></div><label style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="aoC"> Voir aussi les collaborateurs de cette personne</label><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sec" data-act="close">Annuler</button><button class="btn" data-act="addObsOk" data-id="${id}">Ajouter</button></div>`);break;
+  case "addObsOk":{const vw=$("aoV").value;if(!DB.obs.some(o=>o.viewer===vw&&o.subject===id))DB.obs.push({viewer:vw,subject:id,cascade:$("aoC").checked});log("Organigramme",uname(U(id)),"Observateur ajouté : "+uname(U(vw)));persist();toast("Observateur ajouté.");route();break}
+  case "delObs":DB.obs=DB.obs.filter(o=>!(o.viewer===el.dataset.v&&o.subject===id));log("Organigramme",uname(U(id)),"Observateur retiré : "+uname(U(el.dataset.v)));persist();route();break;
+  case "newUser":modal(`<h2>Ajouter un utilisateur</h2><div class="grid2"><div class="fld"><label for="nuP">Prénoms</label><input class="in" id="nuP"></div><div class="fld"><label for="nuN">Nom</label><input class="in" id="nuN"></div><div class="fld"><label for="nuE">E-mail</label><input class="in" type="email" id="nuE"></div><div class="fld"><label for="nuF">Fonction</label><input class="in" id="nuF"></div><div class="fld"><label for="nuD">Direction</label><select class="in" id="nuD">${DIRS.map(d=>`<option>${d[0]}</option>`).join("")}</select></div><div class="fld"><label for="nuS">Supérieur principal</label><select class="in" id="nuS">${DB.users.map(u=>`<option value="${u.id}">${esc(uname(u))} · ${esc(u.dir)}</option>`).join("")}</select></div></div><p class="err" id="nuE2"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sec" data-act="close">Annuler</button><button class="btn" data-act="newUserOk">Ajouter</button></div>`);break;
+  case "newUserOk":{const p=$("nuP").value.trim(),n=$("nuN").value.trim().toUpperCase(),em=$("nuE").value.trim().toLowerCase();if(!p||!n||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){$("nuE2").textContent="Prénoms, nom et e-mail valide sont obligatoires : l'e-mail sert aux notifications.";return}if(DB.users.some(u=>u.email===em)){$("nuE2").textContent="Cet e-mail existe déjà.";return}const u={id:"u"+Date.now().toString(36),prenoms:p,nom:n,email:em,fonction:$("nuF").value.trim()||"Agent",dir:$("nuD").value,sup:$("nuS").value,roles:{},actif:true};DB.users.push(u);log("Utilisateur ajouté",uname(u),"Supérieur : "+uname(U(u.sup)));persist();toast("Utilisateur ajouté.");route();break}
+  case "runRelances":{let n=0;DB.tasks.filter(t=>isLate(t)&&!t.prive).forEach(t=>{n++;mail(t.owner,`Relance : « ${t.titre} » est en retard`,`Bonjour,\n\nLa tâche « ${t.titre} » devait être terminée le ${fd(t.ech)} (${diffD(TODAY,t.ech)} jours de retard).\nMettez-la à jour, ou demandez un report motivé à votre supérieur.\n\nPortail MCI · Suivi des tâches`)});DB.tasks.filter(t=>isOpen(t)&&diffD(t.ech,TODAY)===DB.params.rappelJ).forEach(t=>{n++;mail(t.owner,`Rappel : échéance dans ${DB.params.rappelJ} jours`,`Bonjour,\n\nLa tâche « ${t.titre} » arrive à échéance le ${fd(t.ech)}.\n\nPortail MCI · Suivi des tâches`)});log("Notifications","Relances du jour",n+" e-mails");persist();toast(n+" e-mails de relance générés.");location.hash="boite-envoi";route();break}
+  case "runDigests":{const resp=DB.users.filter(u=>kids(u.id).length&&u.actif);resp.forEach(u=>mail(u.id,`Synthèse hebdomadaire de votre équipe – ${fd(TODAY)}`,digestFor(u)));let k=resp.length;if(DB.params.supgenDigest)DB.users.filter(u=>u.roles.supgen).forEach(u=>{k++;mail(u.id,`Note hebdomadaire d'exécution du ministère – ${fd(TODAY)}`,supgenNote())});log("Notifications","Synthèses hebdomadaires",k+" e-mails");persist();toast(k+" synthèses générées.");location.hash="boite-envoi";route();break}
+  case "digestPrev":{const v=me();modal(`<h2>Aperçu de la synthèse hebdomadaire</h2><pre style="white-space:pre-wrap;font:13px/1.55 Inter,sans-serif;background:var(--sf2);border-radius:10px;padding:12px;margin:0">${esc(isGlobal(v)?supgenNote():digestFor(v))}</pre><p style="font-size:12.5px;color:var(--mut)">Envoyée chaque ${esc(DB.params.digestJour.toLowerCase())} à ${esc(DB.params.digestHeure)} (réglable par l'administrateur).</p><div style="display:flex;justify-content:flex-end"><button class="btn" data-act="close">Fermer</button></div>`);break}
+  case "exportX":{const L=scopeTasks();toast("Préparation du classeur…");try{const X=await loadLib(XLSX_URL,"XLSX");const wb=X.utils.book_new();const ws=X.utils.aoa_to_sheet(rowsOf(L));ws["!cols"]=rowsOf([])[0].map((h,i)=>({wch:i===0?44:Math.max(10,h.length+2)}));X.utils.book_append_sheet(wb,ws,"Tâches");const rp=[["Tâche","Responsable","Date","De","À","Motif","Décision","Décidé par"],...L.flatMap(t=>t.reports.map(r=>[t.titre,uname(U(t.owner)),ft(r.t),fd(r.de),fd(r.a),r.motif,r.statut,uname(U(r.par))]))];X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(rp),"Reports");const buf=X.write(wb,{bookType:"xlsx",type:"array"});if(await saveFile(`taches-${TODAY}.xlsx`,new Blob([buf])))log("Export","Tâches (Excel)",L.length+" tâches")}catch(e){if(await saveFile(`taches-${TODAY}.csv`,csv(rowsOf(L))))log("Export","Tâches (CSV)",L.length+" tâches")}break}
+  case "exportLog":if(await saveFile("journal-audit.csv",csv([["Date","Utilisateur","Action","Objet","Détail"],...DB.logs.map(l=>[ft(l.t),uname(U(l.uid)),l.action,l.objet,l.det])])))log("Export","Journal d'audit","");break;
+  case "reset":DB=seed();persist();SES=null;route();break;
+  }
+});
+function taskForm(ins=false){const v=me();const who=ins?DB.users.filter(u=>u.fonction.startsWith("Directeur(")||u.fonction.startsWith("Secrétaire")):[v,...team(v)];
+  const esps=ins?[]:DB.espaces.filter(e=>e.type!=="instruction"&&(e.dir===v.dir||isGlobal(v)||e.chef===v.id||DB.tasks.some(t=>t.esp===e.id&&canSee(t))));const mg=DB.espaces.find(e=>e.type==="management"&&e.dir===v.dir);
+  modal(`<h2>${ins?"Nouvelle instruction":"Nouvelle tâche"}</h2><div class="fld"><label for="nfT">Intitulé</label><input class="in" id="nfT"></div>
+  <div class="grid2">${ins?`<div class="fld"><label for="nfR">Référence</label><input class="in" id="nfR" value="Réunion de cabinet du ${fd(TODAY)}"></div>`:`<div class="fld"><label for="nfE">Projet ou espace</label><select class="in" id="nfE">${esps.map(e=>`<option value="${e.id}" ${e.id===mg?.id?"selected":""}>${esc(e.nom)}</option>`).join("")}</select></div>`}
+  <div class="fld"><label for="nfO">Responsable</label><select class="in" id="nfO">${who.map(u=>`<option value="${u.id}">${u.id===v.id?"Moi-même":esc(uname(u))+" · "+esc(u.dir)}</option>`).join("")}</select></div>
+  <div class="fld"><label for="nfD">Échéance</label><input class="in" type="date" id="nfD" min="${TODAY}"></div>
+  <div class="fld"><label for="nfP">Priorité</label><select class="in" id="nfP" ${ins?"disabled":""}>${PRIOS.map(p=>`<option ${p===(ins?"Critique":"Normale")?"selected":""}>${p}</option>`).join("")}</select></div></div>
+  ${ins?"":`<div class="fld"><label for="nfC">Contributeurs (facultatif)</label><select class="in" id="nfC" multiple size="4">${[v,...team(v)].map(u=>`<option value="${u.id}">${esc(uname(u))}</option>`).join("")}</select></div>`}
+  <div class="fld"><label for="nfX">Description</label><textarea class="in" id="nfX"></textarea></div>
+  ${ins?"":`<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="nfV"> Tâche privée (suivi personnel, visible de moi seul)</label>`}
+  <p class="err" id="nfErr"></p><p style="font-size:12.5px;color:var(--mut)">L'échéance saisie devient l'échéance initiale. Ensuite, seul le supérieur peut la reporter.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sec" data-act="close">Annuler</button><button class="btn" data-act="saveTask" data-v="${ins?1:0}">${ins?"Émettre l'instruction":"Créer la tâche"}</button></div>`)}
+function saveTask(ins){const v=me();const ti=$("nfT").value.trim(),d=$("nfD").value,o=$("nfO").value;if(!ti||!d){$("nfErr").textContent="L'intitulé et l'échéance sont obligatoires.";return}
+  const priv=!ins&&$("nfV").checked;const contrib=ins?[]:[...$("nfC").selectedOptions].map(x=>x.value).filter(x=>x!==o);
+  const t={id:"t"+Date.now().toString(36),titre:ti,desc:$("nfX").value.trim(),esp:ins?DB.espaces.find(e=>e.type==="instruction").id:$("nfE").value,owner:o,contrib,by:v.id,creee:nowS(),assignee:TODAY,echInit:d,ech:d,debut:"",cloture:"",statut:"À faire",prio:ins?"Critique":$("nfP").value,avanc:0,prive:false,origine:ins?"instruction":o===v.id?"initiative":"assignation",ref:ins?$("nfR").value.trim():"",reports:[],hist:[],comments:[]};
+  if(priv){if(o!==v.id){$("nfErr").textContent="Une tâche assignée à quelqu'un d'autre ne peut pas être privée.";return}if(contrib.length){$("nfErr").textContent="Une tâche partagée ne peut pas être privée.";return}if(ESP(t.esp).type==="projet"){$("nfErr").textContent="Une tâche de projet ne peut pas être privée.";return}const w=privBlock({...t,prive:false});if(w){$("nfErr").textContent=w;return}t.prive=true}
+  t.hist.push({t:t.creee,uid:v.id,txt:ins?"Instruction émise":o===v.id?"Tâche créée":"Tâche créée et assignée"});DB.tasks.push(t);
+  log(ins?"Instruction":"Création de tâche",priv?"(tâche privée)":ti,o!==v.id?"Assignée à "+uname(U(o)):"");
+  if(o!==v.id&&DB.params.mailAssign)mail(o,`${ins?"Nouvelle instruction":"Nouvelle tâche"} : ${ti}`,`Bonjour,\n\n${uname(v)} vous a ${ins?"adressé une instruction":"assigné une tâche"} :\n« ${ti} »\nÉchéance : ${fd(d)} · Priorité : ${t.prio}${t.ref?"\nRéférence : "+t.ref:""}\n\nOuvrir la tâche : Portail MCI › Suivi des tâches › Mes tâches`);
+  persist();closeLayer();toast(o!==v.id?"Tâche créée. Un e-mail a été envoyé à "+uname(U(o))+".":"Tâche créée.");rerender();nav(location.hash.slice(1)||"mes-taches")}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("layer").innerHTML)closeLayer();if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("trow")){e.preventDefault();openTask(e.target.dataset.id)}});
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.id==="fEsp"){UI.esp=t.value;rerender();return}
+  if(t.id==="fWho"){UI.who=t.value;rerender();return}
+  if(t.id==="vvSel"){UI.vv=t.value;rerender();return}
+  if(t.id==="dSt"){setStatus(DB.tasks.find(x=>x.id===t.dataset.id),t.value);return}
+  if(t.id==="dAv"){const x=DB.tasks.find(y=>y.id===t.dataset.id);x.avanc=+t.value;hist(x,"Avancement : "+t.value+" %");if(x.statut==="À faire"&&x.avanc>0){x.statut="En cours";x.debut=x.debut||TODAY}persist();rerender();openTask(x.id);return}
+  if(t.dataset.u){const u=U(t.dataset.id),f=t.dataset.u;
+    if(f==="sup"){const nv=t.value||null;if(nv&&(nv===u.id||ancestors(nv).includes(u.id))){toast("Impossible : cela créerait une boucle dans l'organigramme.");rerender();return}const o=u.sup;u.sup=nv;log("Organigramme",uname(u),`Supérieur : ${uname(U(o))} → ${uname(U(nv))}`)}
+    else if(f==="dir"){const o=u.dir;u.dir=t.value;log("Organigramme",uname(u),`Direction : ${o} → ${u.dir}`)}
+    else if(f==="actif"){if(u.id===SES.uid){toast("Vous ne pouvez pas désactiver votre propre compte.");rerender();return}u.actif=t.checked;log("Utilisateur",uname(u),t.checked?"Activé":"Désactivé")}
+    else{if(f==="admin"&&u.id===SES.uid&&!t.checked){toast("Vous ne pouvez pas retirer vos propres droits d'administrateur.");rerender();return}u.roles[f]=t.checked;log("Rôle",uname(u),`${f==="admin"?"Administrateur":"Superviseur général"} : ${t.checked?"attribué":"retiré"}`)}
+    VO=null;persist();toast("Organigramme mis à jour.");if(f==="sup")rerender();return}
+  if(t.dataset.p){const k=t.dataset.p;const o=DB.params[k];DB.params[k]=t.type==="checkbox"?t.checked:t.type==="number"?Math.max(+t.min||0,Math.min(+t.max||999,+t.value||0)):t.value;log("Paramètres",k,`${o} → ${DB.params[k]}`);persist();toast("Paramètre enregistré.");return}
+});
+let qT;document.addEventListener("input",e=>{const t=e.target;if(t.id==="fQ"){UI.q=t.value;clearTimeout(qT);qT=setTimeout(()=>{rerender();const n=$("fQ");if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},220)}if(t.id==="dAv")$("dAvL").textContent=t.value});
+
+route();
+}
+</script>
+</body>
+</html>

@@ -22,6 +22,14 @@ Sur la page de connexion, choisissez un compte de démonstration. Mot de passe :
 
 Pour revenir aux données d'origine : *Paramètres* (compte administrateur) → **Réinitialiser les données de démonstration**.
 
+## Module « Suivi des tâches et des projets » (taches.html)
+Accessible depuis l'accueil du portail, ou directement à l'adresse `/taches.html`. Choisissez un profil : agent, chef de service, directeur, superviseur général (directeur de cabinet ou Ministre) ou administrateur.
+- La visibilité suit l'organigramme, défini par l'administrateur : supérieur principal et observateurs.
+- Chaque tâche garde ses dates : création, assignation, échéance initiale, échéance en vigueur et clôture. Le nombre de reports est compté.
+- Seul le supérieur peut reporter une tâche visible. L'agent soumet une demande motivée.
+- Les tâches privées servent au suivi personnel. Elles sont plafonnées et invisibles pour les supérieurs.
+- Les e-mails (assignations, relances, synthèses hebdomadaires) sont simulés dans *Administration › E-mails envoyés*.
+
 ## Publication
 Chaque push sur `main` republie le site sur GitHub Pages (workflow `.github/workflows/pages.yml`).
 À activer une seule fois : **Settings › Pages › Build and deployment › Source : GitHub Actions**.

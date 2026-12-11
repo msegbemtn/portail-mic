@@ -481,13 +481,14 @@ R.accueil=()=>{
   if(!todo.length)todo.push(["#mes-demandes","var(--pri)","Rien en attente. Tout est à jour."]);
   const apps=[
     {k:"besoins",href:"#"+(L>=3?"tableau-de-bord":L>=2?"direction":"mes-demandes"),ic:"pc",t:"Besoins en matériel",p:"Exprimez vos besoins en équipement, suivez leur validation et leur consolidation.",ft:c?`Campagne ${c.ex} ouverte`:"Aucune campagne ouverte"},
+    {k:"taches",href:"taches.html",ic:"list",t:"Suivi des tâches et des projets",p:"Vos tâches, celles de votre équipe et l'exécution des projets et des instructions.",ft:"Maquette"},
     {k:"conges",ic:"leave",t:"Congés et absences",p:"Demandes de congés, circuit de visa et planning par service.",ft:"À venir"},
     {k:"courrier",ic:"mail",t:"Courrier administratif",p:"Enregistrement, imputation et suivi du courrier entrant et sortant.",ft:"À venir"}];
   const h=new Date().getHours();
   return `<div class="hello"><div class="hero"><svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="10"><circle cx="100" cy="100" r="90"/><circle cx="100" cy="100" r="60"/></g></svg><h1>${h<13?"Bonjour":"Bonsoir"}, ${esc(u.prenoms)}</h1><p>${esc(u.fonction)} · ${esc(S(u.s)?.lib||u.s)}</p><span class="rl">${esc(ROLES[u.role])}</span></div>
   <div class="card"><h2>À faire</h2><div class="todo">${todo.map(([h,c,t])=>`<a href="${h}"><i style="background:${c}"></i>${esc(t)}</a>`).join("")}</div></div></div>
   <h2 style="font-size:20px;margin:22px 0 12px">Applications</h2>
-  <div class="apps">${apps.map(a=>{const on=a.k==="besoins"&&DB.params.modules.besoins;return on?`<a class="appc" href="${a.href}"><span class="ic">${I(a.ic,24)}</span><h3>${a.t}</h3><p>${a.p}</p><div class="ft"><span>${esc(a.ft)}</span><b style="color:var(--pri)">Ouvrir →</b></div></a>`:`<div class="appc off"><span class="ic">${I(a.ic,24)}</span><h3>${a.t}</h3><p>${a.p}</p><div class="ft"><span>${a.k==="besoins"?"Module désactivé":esc(a.ft)}</span></div></div>`}).join("")}</div>`;
+  <div class="apps">${apps.map(a=>{const on=!!a.href&&(a.k!=="besoins"||DB.params.modules.besoins);return on?`<a class="appc" href="${a.href}"><span class="ic">${I(a.ic,24)}</span><h3>${a.t}</h3><p>${a.p}</p><div class="ft"><span>${esc(a.ft)}</span><b style="color:var(--pri)">Ouvrir →</b></div></a>`:`<div class="appc off"><span class="ic">${I(a.ic,24)}</span><h3>${a.t}</h3><p>${a.p}</p><div class="ft"><span>${a.k==="besoins"?"Module désactivé":esc(a.ft)}</span></div></div>`}).join("")}</div>`;
 };
 
 /* ---------- Agent : mes demandes ---------- */
