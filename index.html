@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Portail MIC</title>
+<title>Portail MCI</title>
 <meta name="claude:search" content="Maquette cliquable d'un portail interne de ministère avec connexion et quatre niveaux de rôles : agent, superviseur de direction, chargé de compte et administrateur. Premier module : expression des besoins en matériel avec assistant de saisie, validation par la direction, tableau de bord, consolidé par structure, campagnes par exercice, rapport Word à signer et exports Excel et CSV. Administration des utilisateurs et rôles, référentiels et journal d'activité. Application web moderne avec barre latérale verte.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -71,7 +71,7 @@ a{color:var(--pri)}
     <div>
       <div class="flag"><i></i><i></i><i></i></div>
       <h1>Portail des services internes</h1>
-      <div class="org">République du Bénin · Ministère de l'Industrie et du Commerce</div>
+      <div class="org">République du Bénin · Ministère du Commerce intérieur, en charge de la Formalisation de l'Économie</div>
     </div>
     <div class="apps-pre">
       <div><b><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fcd116" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></b><span>Besoins en matériel<small>Expression, validation et consolidation</small></span></div>
@@ -124,13 +124,13 @@ a{color:var(--pri)}
 </style>
 <div id="vApp" class="app hide">
   <aside class="side" id="side">
-    <div class="hd"><div class="flag"><i></i><i></i><i></i></div><b>Portail MIC</b><small>Services internes</small></div>
+    <div class="hd"><div class="flag"><i></i><i></i><i></i></div><b>Portail MCI</b><small>Services internes</small></div>
     <nav class="nav" id="nav" aria-label="Navigation principale"></nav>
     <div class="me" id="me"></div>
   </aside>
   <div class="scrim" data-act="closeNav"></div>
   <div>
-    <div class="top"><button data-act="openNav" aria-label="Ouvrir le menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b>Portail MIC</b><span class="av" id="topAv"></span></div>
+    <div class="top"><button data-act="openNav" aria-label="Ouvrir le menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b>Portail MCI</b><span class="av" id="topAv"></span></div>
     <main class="main" id="main"></main>
   </div>
 </div>
@@ -277,7 +277,7 @@ a.appc:hover{border-color:var(--pri);transform:translateY(-2px)}
 const ROLES={1:"Agent",2:"Superviseur de direction",3:"Chargé de compte",4:"Administrateur"};
 const ROLE_SHORT={1:"Agent",2:"Superviseur",3:"Chargé de compte",4:"Admin"};
 const PWD="demo2027";
-const KEY="mic-portail-v1";
+const KEY="mci-portail-v1";
 const XLSX_URL="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
 const DOCX_URL="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js";
 
@@ -333,7 +333,7 @@ function seed(){
   const structures=STRUCT0.map(([s,lib,g,eff])=>({s,lib,g,eff}));
   const materiels=MAT0.map(([c,n,k])=>({c,n,k,actif:true}));
   const users=[];const used=new Set();let uid=1;
-  const mkU=(s,fn,ln,fonction,role,service)=>{let e=strip(fn)+"."+strip(ln);let em=e,i=2;while(used.has(em))em=e+(i++);used.add(em);const u={id:"u"+(uid++),nom:ln,prenoms:fn,email:em+"@mic-demo.bj",s,service,fonction,tel:"01 9"+Math.floor(rnd()*10)+" "+pad(Math.floor(rnd()*100))+" "+pad(Math.floor(rnd()*100))+" "+pad(Math.floor(rnd()*100)),role,actif:true,profil:true,cree:"2026-11-02T09:00:00"};users.push(u);return u};
+  const mkU=(s,fn,ln,fonction,role,service)=>{let e=strip(fn)+"."+strip(ln);let em=e,i=2;while(used.has(em))em=e+(i++);used.add(em);const u={id:"u"+(uid++),nom:ln,prenoms:fn,email:em+"@mci-demo.bj",s,service,fonction,tel:"01 9"+Math.floor(rnd()*10)+" "+pad(Math.floor(rnd()*100))+" "+pad(Math.floor(rnd()*100))+" "+pad(Math.floor(rnd()*100)),role,actif:true,profil:true,cree:"2026-11-02T09:00:00"};users.push(u);return u};
   const FORCE={DRFM:[["Gildas","KPOSSOU",2],["Rachelle","ADJOVI",1],["Fabrice","HOUNSOU",3]],DIP:[["Moussa","IDRISSOU",2],["Euloge","DOSSOU",4]]};
   structures.forEach(st=>{
     for(let i=0;i<st.eff;i++){
@@ -351,12 +351,12 @@ function seed(){
   const now=new Date();
   const rate27={};structures.forEach(s=>rate27[s.s]=s.s==="DRFM"?.75:(rnd()<.14?0:.15+rnd()*.9));
   users.forEach(u=>{
-    if(u.nom==="ADJOVI"&&u.prenoms==="Rachelle"){demandes.push({id:"d"+(did++),ref:"MIC-BM-2026-"+String(did).padStart(4,"0"),camp:"c2026",uid:u.id,statut:"Validée",lignes:[{code:"M23",q:1,nat:"Remplacement",pri:"Urgente",usg:"Individuel",spec:""},{code:"M12",q:1,nat:"Nouvelle dotation",pri:"Élevée",usg:"Individuel",spec:""}],actuel:act(),justif:"Poste de travail hors service depuis juin.",obs:"",cree:"2025-11-20T10:12:00",envoye:"2025-11-20T10:30:00",valide:"2025-11-28T15:02:00",commentaire:""});return}
+    if(u.nom==="ADJOVI"&&u.prenoms==="Rachelle"){demandes.push({id:"d"+(did++),ref:"MCI-BM-2026-"+String(did).padStart(4,"0"),camp:"c2026",uid:u.id,statut:"Validée",lignes:[{code:"M23",q:1,nat:"Remplacement",pri:"Urgente",usg:"Individuel",spec:""},{code:"M12",q:1,nat:"Nouvelle dotation",pri:"Élevée",usg:"Individuel",spec:""}],actuel:act(),justif:"Poste de travail hors service depuis juin.",obs:"",cree:"2025-11-20T10:12:00",envoye:"2025-11-20T10:30:00",valide:"2025-11-28T15:02:00",commentaire:""});return}
     if(rnd()<.4+rnd()*.5){const d=new Date(2025,10,15+Math.floor(rnd()*40),8+Math.floor(rnd()*9),Math.floor(rnd()*60));const t=dstr(d)+"T"+pad(d.getHours())+":"+pad(d.getMinutes())+":00";
-      demandes.push({id:"d"+(did++),ref:"MIC-BM-2026-"+String(did).padStart(4,"0"),camp:"c2026",uid:u.id,statut:"Validée",lignes:mkLines(),actuel:act(),justif:"Renforcement de l'équipement du poste.",obs:"",cree:t,envoye:t,valide:t,commentaire:""})}
+      demandes.push({id:"d"+(did++),ref:"MCI-BM-2026-"+String(did).padStart(4,"0"),camp:"c2026",uid:u.id,statut:"Validée",lignes:mkLines(),actuel:act(),justif:"Renforcement de l'équipement du poste.",obs:"",cree:t,envoye:t,valide:t,commentaire:""})}
     if(rnd()<Math.min(rate27[u.s],1)){const d=new Date(now);d.setDate(d.getDate()-Math.floor(rnd()*24));d.setHours(8+Math.floor(rnd()*9),Math.floor(rnd()*60));const t=dstr(d)+"T"+pad(d.getHours())+":"+pad(d.getMinutes())+":00";
       const x=rnd();const statut=x<.32?"Validée":x<.75?"Envoyée":x<.8?"Renvoyée":"Brouillon";
-      demandes.push({id:"d"+(did++),ref:statut==="Brouillon"?"":"MIC-BM-2027-"+String(did).padStart(4,"0"),camp:"c2027",uid:u.id,statut,lignes:mkLines(),actuel:act(),justif:statut==="Brouillon"?"":pick(["Équipement actuel hors service.","Nouveau poste créé dans le service.","Matériel vétuste, pannes fréquentes.","Besoin lié aux missions de terrain."]),obs:"",cree:t,envoye:statut==="Brouillon"?"":t,valide:statut==="Validée"?t:"",commentaire:statut==="Renvoyée"?"Merci de préciser la justification du second ordinateur.":""});
+      demandes.push({id:"d"+(did++),ref:statut==="Brouillon"?"":"MCI-BM-2027-"+String(did).padStart(4,"0"),camp:"c2027",uid:u.id,statut,lignes:mkLines(),actuel:act(),justif:statut==="Brouillon"?"":pick(["Équipement actuel hors service.","Nouveau poste créé dans le service.","Matériel vétuste, pannes fréquentes.","Besoin lié aux missions de terrain."]),obs:"",cree:t,envoye:statut==="Brouillon"?"":t,valide:statut==="Validée"?t:"",commentaire:statut==="Renvoyée"?"Merci de préciser la justification du second ordinateur.":""});
       logs.push({t,uid:u.id,action:statut==="Brouillon"?"Création de demande":"Envoi de demande",objet:"Demande "+(did-1),det:"Exercice 2027"});
     }
   });
@@ -450,7 +450,7 @@ function route(){
   nav(k);
   const m=$("main");m.innerHTML=(R[k]||R.accueil)();scrollTo(0,0);
   AFTER[k]?.();
-  document.title=PAGES[k].t+" · Portail MIC";
+  document.title=PAGES[k].t+" · Portail MCI";
 }
 window.addEventListener("hashchange",route);
 
@@ -550,7 +550,7 @@ function wzSave(statut){
   const u=me();let d=WZ.did&&DB.demandes.find(x=>x.id===WZ.did);const t=nowS();const c=C(WZ.camp);
   if(!d){d={id:"d"+Date.now().toString(36),ref:"",camp:WZ.camp,uid:u.id,statut:"Brouillon",lignes:[],actuel:{},justif:"",obs:"",cree:t,envoye:"",valide:"",commentaire:""};DB.demandes.push(d);WZ.did=d.id;log("Création de demande","Exercice "+c.ex,"")}
   Object.assign(d,{lignes:wzLines(),actuel:{...WZ.actuel},justif:WZ.justif,obs:WZ.obs});
-  if(statut==="Envoyée"){const prev=d.statut;d.statut="Envoyée";d.envoye=t;d.valide="";if(!d.ref)d.ref=`MIC-BM-${c.ex}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;log(prev==="Brouillon"?"Envoi de demande":"Modification de demande",d.ref,`${d.lignes.length} articles`)}
+  if(statut==="Envoyée"){const prev=d.statut;d.statut="Envoyée";d.envoye=t;d.valide="";if(!d.ref)d.ref=`MCI-BM-${c.ex}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;log(prev==="Brouillon"?"Envoi de demande":"Modification de demande",d.ref,`${d.lignes.length} articles`)}
   persist();return d;
 }
 
@@ -640,7 +640,7 @@ R.rapports=()=>{
 };
 function reportData(c,F){const sts=scopeSts(F.sc);const D=dems(c.id,sts,F.s||null);const mats=matrix(c,sts).map(m=>F.s?{...m,by:{[F.s]:m.by[F.s]||0},tot:m.by[F.s]||0}:m).filter(m=>m.tot);const SS=F.s?[F.s]:DB.structures.map(s=>s.s);const RD=remplData(c).filter(x=>!F.s||x.st.s===F.s);const L=D.flatMap(d=>d.lignes);return{D,mats,SS,RD,units:sum(L,l=>l.q),urg:sum(L.filter(l=>l.pri==="Urgente"),l=>l.q),E:sum(RD,x=>x.eff),Rr:sum(RD,x=>x.rep)}}
 function reportHTML(c,F){const r=reportData(c,F);const pv=prevCamp(c);const st=F.s?S(F.s):null;
-  return `<div class="hdr"><div><b>RÉPUBLIQUE DU BÉNIN</b><br>Fraternité – Justice – Travail<br><br><b>MINISTÈRE DE L'INDUSTRIE ET DU COMMERCE</b><br>Secrétariat général du ministère<br>Direction des ressources financières et du matériel</div><div style="text-align:right">Cotonou, le ${fdate(dstr(new Date()))}<br><br>N° ______ /MIC/SGM/DRFM</div></div>
+  return `<div class="hdr"><div><b>RÉPUBLIQUE DU BÉNIN</b><br>Fraternité – Justice – Travail<br><br><b>MINISTÈRE DU COMMERCE INTÉRIEUR, EN CHARGE DE LA FORMALISATION DE L'ÉCONOMIE</b><br>Secrétariat général du ministère<br>Direction des ressources financières et du matériel</div><div style="text-align:right">Cotonou, le ${fdate(dstr(new Date()))}<br><br>N° ______ /MCI/SGM/DRFM</div></div>
   <h3>Rapport consolidé des besoins en matériel<br>Exercice ${esc(c.ex)}${st?" – "+esc(st.lib):""}</h3><p style="text-align:center;margin:0;color:#555">${esc(c.per)} · campagne du ${fdate(c.ouv)} au ${fdate(c.clo)} · ${F.sc==="val"?"demandes validées":"demandes envoyées et validées"}</p>
   <h4>1. Synthèse</h4><p>Sur un effectif de ${r.E} agents, ${r.Rr} ont exprimé leurs besoins (taux de remplissage de ${pct(r.Rr/r.E)}). ${r.D.length} demandes sont retenues, pour ${r.units} unités de matériel, dont ${pct(r.units?r.urg/r.units:null)} jugées urgentes.${pv?` Pour mémoire, l'exercice ${esc(pv.ex)} totalisait ${sum(dems(pv.id,["Validée"],F.s||null).flatMap(d=>d.lignes),l=>l.q)} unités validées.`:""}</p>
   <h4>2. Tableau consolidé des besoins</h4><div class="scroll"><table><thead><tr><th>N°</th><th>Matériels</th>${r.SS.map(s=>`<th>${esc(s)}</th>`).join("")}${r.SS.length>1?"<th>TOTAL</th>":""}</tr></thead><tbody>${r.mats.map((m,i)=>`<tr><td>${pad(i+1)}</td><td>${esc(m.n)}</td>${r.SS.map(s=>`<td>${m.by[s]||""}</td>`).join("")}${r.SS.length>1?`<td><b>${m.tot}</b></td>`:""}</tr>`).join("")||`<tr><td colspan="3">Aucune demande retenue.</td></tr>`}</tbody></table></div>
@@ -717,12 +717,12 @@ async function exportDOCX(){const c=curCamp(),F=UI.filters.rp||{sc:"val",s:""};t
     const tbl=(rows,fixed,leftCols=[1])=>{const n=rows[0].length,rest=W-sum(Object.values(fixed),x=>x),wd=rows[0].map((_,j)=>fixed[j]??Math.floor(rest/(n-Object.keys(fixed).length)));
       return new Table({layout:TableLayoutType.FIXED,width:{size:W,type:WidthType.DXA},columnWidths:wd,rows:rows.map((row,i)=>new TableRow({tableHeader:i===0,children:row.map((v,j)=>{return new TableCell({width:{size:wd[j],type:WidthType.DXA},shading:i===0?{type:ShadingType.CLEAR,fill:"E8F3EC",color:"auto"}:undefined,children:[new Paragraph({alignment:leftCols.includes(j)?AlignmentType.LEFT:AlignmentType.RIGHT,children:[new TextRun({text:String(v),bold:i===0,size:r.SS.length>1&&n>8?13:16,font:"Arial"})]})]})})}))})};
     const nb=new Table({width:{size:100,type:WidthType.PERCENTAGE},borders:{top:{style:BorderStyle.NONE},bottom:{style:BorderStyle.NONE},left:{style:BorderStyle.NONE},right:{style:BorderStyle.NONE},insideHorizontal:{style:BorderStyle.NONE},insideVertical:{style:BorderStyle.NONE}},rows:[new TableRow({children:[
-      new TableCell({borders:{top:{style:BorderStyle.NONE},bottom:{style:BorderStyle.NONE},left:{style:BorderStyle.NONE},right:{style:BorderStyle.NONE}},children:[P("RÉPUBLIQUE DU BÉNIN",{b:1}),P("Fraternité – Justice – Travail",{size:18}),P("MINISTÈRE DE L'INDUSTRIE ET DU COMMERCE",{b:1,before:120}),P("Secrétariat général du ministère",{size:18}),P("Direction des ressources financières et du matériel",{size:18})]}),
-      new TableCell({borders:{top:{style:BorderStyle.NONE},bottom:{style:BorderStyle.NONE},left:{style:BorderStyle.NONE},right:{style:BorderStyle.NONE}},children:[P("Cotonou, le "+fdate(dstr(new Date())),{al:AlignmentType.RIGHT}),P("N° ______ /MIC/SGM/DRFM",{al:AlignmentType.RIGHT,before:200})]})]})]});
+      new TableCell({borders:{top:{style:BorderStyle.NONE},bottom:{style:BorderStyle.NONE},left:{style:BorderStyle.NONE},right:{style:BorderStyle.NONE}},children:[P("RÉPUBLIQUE DU BÉNIN",{b:1}),P("Fraternité – Justice – Travail",{size:18}),P("MINISTÈRE DU COMMERCE INTÉRIEUR, EN CHARGE DE LA FORMALISATION DE L'ÉCONOMIE",{b:1,before:120}),P("Secrétariat général du ministère",{size:18}),P("Direction des ressources financières et du matériel",{size:18})]}),
+      new TableCell({borders:{top:{style:BorderStyle.NONE},bottom:{style:BorderStyle.NONE},left:{style:BorderStyle.NONE},right:{style:BorderStyle.NONE}},children:[P("Cotonou, le "+fdate(dstr(new Date())),{al:AlignmentType.RIGHT}),P("N° ______ /MCI/SGM/DRFM",{al:AlignmentType.RIGHT,before:200})]})]})]});
     const cons=[["N°","Matériels",...r.SS,...(r.SS.length>1?["TOTAL"]:[])],...r.mats.map((m,i)=>[pad(i+1),m.n,...r.SS.map(s=>m.by[s]||""),...(r.SS.length>1?[m.tot]:[])])];
     const rem=[["Structure","Libellé","Effectif","Répondants","Taux","Validées"],...r.RD.map(x=>[x.st.s,x.st.lib,x.eff,x.rep,pct(x.rep/x.eff),x.val])];
     const sigCell=t=>new TableCell({borders:{top:{style:BorderStyle.NONE},bottom:{style:BorderStyle.NONE},left:{style:BorderStyle.NONE},right:{style:BorderStyle.NONE}},children:[P(t,{b:1,al:AlignmentType.CENTER}),P(" ",{after:900}),P("____________________",{al:AlignmentType.CENTER})]});
-    const doc=new Document({creator:"Portail MIC",title:"Rapport des besoins en matériel "+c.ex,sections:[{properties:{page:{size:{orientation:PageOrientation.LANDSCAPE},margin:{top:800,bottom:800,left:800,right:800}}},children:[
+    const doc=new Document({creator:"Portail MCI",title:"Rapport des besoins en matériel "+c.ex,sections:[{properties:{page:{size:{orientation:PageOrientation.LANDSCAPE},margin:{top:800,bottom:800,left:800,right:800}}},children:[
       nb,
       P("RAPPORT CONSOLIDÉ DES BESOINS EN MATÉRIEL",{b:1,size:28,al:AlignmentType.CENTER,before:300}),
       P(`Exercice ${c.ex}${st?" – "+st.lib:""} · ${c.per}`,{b:1,size:22,al:AlignmentType.CENTER}),

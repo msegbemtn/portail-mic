@@ -1,6 +1,6 @@
-# Portail MIC – maquette de test
+# Portail MCI – maquette de test
 
-Portail des services internes du Ministère de l'Industrie et du Commerce. Le premier module sert à exprimer, valider et consolider les **besoins en matériel** du personnel.
+Portail des services internes du Ministère du Commerce intérieur, en charge de la Formalisation de l'Économie. Le premier module sert à exprimer, valider et consolider les **besoins en matériel** du personnel.
 
 > **Maquette de démonstration.** Les données sont fictives. Elles sont enregistrées uniquement dans le navigateur du testeur : deux testeurs ne voient pas les saisies l'un de l'autre.
 
